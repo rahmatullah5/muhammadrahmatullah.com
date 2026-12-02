@@ -33,12 +33,12 @@ const openSource = [
 const education = [
   {
     school: "Bandung Institute of Technology (ITB)",
-    degree: "Master of Business Administration, GPA 3.70",
+    degree: "Master of Business Administration (MBA), GPA 3.70",
     period: "2022–2024",
   },
   {
     school: "Widyatama University",
-    degree: "Bachelor of Information Systems, cum laude, GPA 3.72",
+    degree: "Bachelor of Information Systems, Sarjana Komputer (S.Kom.), cum laude, GPA 3.72",
     period: "2017–2021",
   },
 ];
@@ -72,7 +72,7 @@ export default function AboutPage() {
           it.
         </p>
         <p>
-          I also hold an MBA from ITB (2024). The full history is below, or as
+          I hold a bachelor&apos;s in information systems (S.Kom.) from Widyatama University and an MBA from ITB: six years of study, all of it while working full-time. The full history is below, or as
           a <a href="/resume.pdf">résumé (PDF)</a>.
         </p>
       </div>
