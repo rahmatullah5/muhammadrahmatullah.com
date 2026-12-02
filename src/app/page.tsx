@@ -57,6 +57,11 @@ export default function Home() {
           Mekari, and Rails apps at two Bandung agencies. I&apos;ve been
           writing backend code for a living since 2017.
         </p>
+        <p>
+          On the side I run <a href="https://www.duonout.com/">Duonout</a>, a
+          two-person engineering studio, with Fajar Saputro Juliantoro. We do
+          architecture and product builds for startups and growing businesses.
+        </p>
         <ul className="links-inline">
           <li>
             <a href={`mailto:${EMAIL}`}>{EMAIL}</a>

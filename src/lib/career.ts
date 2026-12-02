@@ -33,6 +33,21 @@ export const experiences: Experience[] = [
     ],
   },
   {
+    company: "Duonout",
+    summary: "Two-person engineering studio: CTO-as-a-service, system architecture, product builds.",
+    slug: "duonout",
+    stack: "Architecture · Backend · Product",
+    href: "https://www.duonout.com/",
+    role: "Co-founder",
+    period: "Dec 2022 – Present",
+    type: "Indonesia, Alongside full-time work",
+    description: [
+      "Run Duonout with Fajar Saputro Juliantoro: I lead backend and architecture; Fajar leads frontend.",
+      "Services: CTO-as-a-service, system architecture design, full-stack product development and legacy system refactors for startups and growing businesses.",
+      "Built and run the studio's own products, including Ranks (a sports session scorer) and an internal sales CRM.",
+    ],
+  },
+  {
     company: "Stockbit",
     summary: "Crypto market data streaming in Elixir and Kafka, about 1M trades a month.",
     slug: "stockbit",
