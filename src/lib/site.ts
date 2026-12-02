@@ -23,7 +23,10 @@ export const person = {
   email: `mailto:${EMAIL}`,
   jobTitle: ROLE,
   description: DESCRIPTION,
-  worksFor: { "@type": "Organization", name: "Kredivo", url: "https://kredivo.com/" },
+  worksFor: [
+    { "@type": "Organization", name: "Kredivo", url: "https://kredivo.com/" },
+    { "@type": "Organization", "@id": "https://www.duonout.com/#organization", name: "Duonout", url: "https://www.duonout.com/" },
+  ],
   homeLocation: {
     "@type": "Place",
     address: { "@type": "PostalAddress", addressLocality: "Jakarta", addressCountry: "ID" },
