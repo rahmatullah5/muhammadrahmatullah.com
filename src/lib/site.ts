@@ -5,6 +5,9 @@ export const SITE_URL = "https://www.muhammadrahmatullah.com";
 
 export const NAME = "Muhammad Rahmatullah";
 export const ROLE = "Senior Software Engineer";
+/** Academic titles, Indonesian style: S.Kom. (Widyatama, 2021), MBA (ITB, 2024). */
+export const TITLES = "S.Kom., MBA";
+export const FULL_NAME = `${NAME}, ${TITLES}`;
 export const EMAIL = "hei.rahmatullah@gmail.com";
 
 export const GITHUB = "https://github.com/rahmatullah5";
@@ -19,6 +22,7 @@ export const person = {
   "@type": "Person",
   "@id": `${SITE_URL}/#person`,
   name: NAME,
+  honorificSuffix: TITLES,
   url: SITE_URL,
   email: `mailto:${EMAIL}`,
   jobTitle: ROLE,

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { format, parseISO } from "date-fns";
 import { experiences, talks } from "@/lib/career";
 import { getSortedPostsData } from "@/lib/posts";
-import { EMAIL, GITHUB, LINKEDIN, NAME, ROLE, SITE_URL, person, og } from "@/lib/site";
+import { EMAIL, GITHUB, LINKEDIN, NAME, ROLE, SITE_URL, TITLES, person, og } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: { absolute: `${NAME}, ${ROLE} in Jakarta` },
@@ -45,7 +45,9 @@ export default function Home() {
       />
 
       <div className="intro">
-        <h1>{NAME}</h1>
+        <h1>
+          {NAME}, <span className="titles">{TITLES}</span>
+        </h1>
         <p>
           I&apos;m a senior software engineer at Kredivo in Jakarta. I work on
           the lending side: bank partner integrations, the internal tools that

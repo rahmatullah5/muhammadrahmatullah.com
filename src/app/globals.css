@@ -163,6 +163,10 @@ p {
 .intro h1 {
   margin-bottom: 0.4em;
 }
+.intro h1 .titles {
+  font-weight: 400;
+  color: var(--ink-2);
+}
 .intro p {
   color: var(--ink-2);
 }
