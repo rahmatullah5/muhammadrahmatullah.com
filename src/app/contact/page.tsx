@@ -1,95 +1,45 @@
 /** @format */
 
-import CopyEmail from "@/components/CopyEmail";
-import LocalTime from "@/components/LocalTime";
-import Reveal from "@/components/Reveal";
-import styles from "../pages.module.css";
+import type { Metadata } from "next";
+import { EMAIL, LINKEDIN, NAME, og } from "@/lib/site";
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "Contact",
-  description: "Get in touch with Muhammad Rahmatullah.",
+  description:
+    "How to reach Muhammad Rahmatullah: email, LinkedIn, WhatsApp or Telegram. Based in Jakarta (UTC+7).",
+  alternates: { canonical: "/contact" },
+  openGraph: og("/contact", `Contact ${NAME}`),
 };
 
-const EMAIL = "hei.rahmatullah@gmail.com";
-
-const contacts = [
-  { label: "Email", value: EMAIL, href: `mailto:${EMAIL}`, external: false },
-  {
-    label: "WhatsApp",
-    value: "+62 895 0128 9411",
-    href: "https://wa.me/6289501289411",
-    external: true,
-  },
-  {
-    label: "Telegram",
-    value: "@Rahmatullah5",
-    href: "https://t.me/Rahmatullah5",
-    external: true,
-  },
-  {
-    label: "LinkedIn",
-    value: "in/mrahmatullah",
-    href: "https://www.linkedin.com/in/mrahmatullah/",
-    external: true,
-  },
-  {
-    label: "Phone",
-    value: "+62 895 0128 9411",
-    href: "tel:+6289501289411",
-    external: false,
-  },
+const channels = [
+  { label: "Email", value: EMAIL, href: `mailto:${EMAIL}` },
+  { label: "LinkedIn", value: "in/mrahmatullah", href: LINKEDIN },
+  { label: "WhatsApp / phone", value: "+62 895 0128 9411", href: "https://wa.me/6289501289411" },
+  { label: "Telegram", value: "@Rahmatullah5", href: "https://t.me/Rahmatullah5" },
 ];
 
 export default function Contact() {
   return (
-    <div className="wrap">
-      <header className={styles.head}>
-        <div className={`${styles.kicker} boot`}>
-          <span className="label">
-            <span className="signal">$</span> page --oncall m.rahmatullah
-          </span>
-          <span className="label">
-            Jakarta · <LocalTime />
-          </span>
-        </div>
-        <h1 className={`${styles.title} boot`} style={{ ["--d" as string]: "80ms" }}>
-          Say hello. <span className="dim">Email is fastest.</span>
-        </h1>
-        <div className="boot" style={{ ["--d" as string]: "160ms" }}>
-          <p className={styles.lede}>
-            Open to discussing new projects, hard backend problems, or
-            opportunities to be part of your vision.
-          </p>
-          <div className={styles.ctas}>
-            <a href={`mailto:${EMAIL}`} className="btn btn--primary">
-              Write an email →
-            </a>
-            <CopyEmail email={EMAIL} />
-          </div>
-        </div>
-      </header>
+    <>
+      <div className="intro">
+        <h1>Contact</h1>
+        <p>
+          Email is the best way to reach me. I&apos;m in Jakarta, UTC+7.
+        </p>
+      </div>
 
-      <ul className={styles.channels}>
-        {contacts.map((c, i) => (
-          <Reveal as="li" key={c.label} delay={i * 70}>
-            <a
-              href={c.href}
-              className={styles.channel}
-              {...(c.external
-                ? { target: "_blank", rel: "noopener noreferrer" }
-                : {})}
-            >
-              <span className="label">
-                0{i + 1} / {c.label.toLowerCase()}
-              </span>
-              <span className={styles.channelValue}>{c.value}</span>
-              <span className={styles.channelArrow} aria-hidden="true">
-                →
-              </span>
-            </a>
-          </Reveal>
-        ))}
-      </ul>
-    </div>
+      <section style={{ marginTop: 32 }}>
+        <ul className="entries">
+          {channels.map((c) => (
+            <li key={c.label}>
+              <span className="when">{c.label}</span>
+              <div className="what">
+                <a href={c.href}>{c.value}</a>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
   );
 }

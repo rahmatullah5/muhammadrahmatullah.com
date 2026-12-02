@@ -1,85 +1,47 @@
 /** @format */
 
-import type { Metadata } from "next";
-import {
-  IBM_Plex_Mono,
-  IBM_Plex_Sans,
-  IBM_Plex_Sans_Condensed,
-} from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import ThemeToast from "@/components/ThemeToast";
-import { ThemeProvider, themeInitScript } from "@/components/ThemeProvider";
-
-const cond = IBM_Plex_Sans_Condensed({
-  subsets: ["latin"],
-  weight: ["500", "600"],
-  variable: "--font-cond",
-});
+import { DESCRIPTION, NAME, ROLE, SITE_URL } from "@/lib/site";
 
 const sans = IBM_Plex_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "600"],
   variable: "--font-sans",
+  display: "swap",
 });
 
 const mono = IBM_Plex_Mono({
   subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: ["400"],
   variable: "--font-mono",
+  display: "swap",
 });
 
-const SITE_URL = "https://muhammadrahmatullah.com";
-
+// Canonical URLs are set per page. Setting one here would be inherited by
+// every child route and point them all at the homepage.
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Muhammad Rahmatullah | Senior Software Engineer",
-    template: "%s | Muhammad Rahmatullah",
+    default: `${NAME}, ${ROLE}`,
+    template: `%s | ${NAME}`,
   },
-  description:
-    "Senior Software Engineer at Kredivo specializing in Ruby, Elixir, Node.js, and PostgreSQL. Building scalable fintech systems with clarity and precision. Portfolio, case studies, and engineering insights.",
-  keywords: [
-    "Muhammad Rahmatullah",
-    "Senior Software Engineer",
-    "Software Engineer",
-    "Backend Engineer",
-    "Ruby",
-    "Elixir",
-    "Go",
-    "Node.js",
-    "Microservices",
-    "Portfolio",
-    "Fintech",
-    "Jakarta",
-    "Indonesia",
-  ],
-  authors: [{ name: "Muhammad Rahmatullah", url: SITE_URL }],
-  creator: "Muhammad Rahmatullah",
+  description: DESCRIPTION,
+  applicationName: NAME,
+  authors: [{ name: NAME, url: SITE_URL }],
+  creator: NAME,
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: SITE_URL,
-    siteName: "Muhammad Rahmatullah",
-    title: "Muhammad Rahmatullah | Senior Software Engineer",
-    description:
-      "Senior Software Engineer at Kredivo specializing in Ruby, Elixir, Node.js, and PostgreSQL. Building scalable fintech systems with clarity and precision.",
-    images: [
-      {
-        url: `${SITE_URL}/og-image.png`,
-        width: 1200,
-        height: 630,
-        alt: "Muhammad Rahmatullah — Senior Software Engineer",
-      },
-    ],
+    siteName: NAME,
+    images: ["/og-image.png"],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Muhammad Rahmatullah | Senior Software Engineer",
-    description:
-      "Senior Software Engineer specializing in Ruby, Elixir, Node.js, and PostgreSQL.",
-    images: [`${SITE_URL}/og-image.png`],
+    images: ["/og-image.png"],
   },
   robots: {
     index: true,
@@ -87,58 +49,28 @@ export const metadata: Metadata = {
     googleBot: {
       index: true,
       follow: true,
-      "max-video-preview": -1,
       "max-image-preview": "large",
       "max-snippet": -1,
     },
   },
-  alternates: {
-    canonical: SITE_URL,
-  },
-  verification: {
-    // Add your Google Search Console verification code here
-    // google: "your-google-verification-code",
-  },
+  // verification: { google: "<Search Console token>" },
 };
 
-// JSON-LD structured data for the site
-const jsonLd = {
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fcfcfb" },
+    { media: "(prefers-color-scheme: dark)", color: "#151515" },
+  ],
+};
+
+const websiteLd = {
   "@context": "https://schema.org",
-  "@type": "Person",
-  name: "Muhammad Rahmatullah",
+  "@type": "WebSite",
+  "@id": `${SITE_URL}/#website`,
   url: SITE_URL,
-  jobTitle: "Senior Software Engineer",
-  worksFor: {
-    "@type": "Organization",
-    name: "Kredivo",
-  },
-  alumniOf: [
-    {
-      "@type": "EducationalOrganization",
-      name: "Bandung Institute of Technology",
-    },
-    {
-      "@type": "EducationalOrganization",
-      name: "Widyatama University",
-    },
-  ],
-  knowsAbout: [
-    "Ruby",
-    "Ruby on Rails",
-    "Elixir",
-    "Go",
-    "Node.js",
-    "React",
-    "Apache Kafka",
-    "PostgreSQL",
-    "Microservices",
-    "ETL Pipelines",
-    "System Design",
-  ],
-  sameAs: [
-    "https://github.com/rahmatullah5",
-    "https://www.linkedin.com/in/mrahmatullah/",
-  ],
+  name: NAME,
+  inLanguage: "en",
+  publisher: { "@id": `${SITE_URL}/#person` },
 };
 
 export default function RootLayout({
@@ -147,25 +79,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={`${cond.variable} ${sans.variable} ${mono.variable}`}
-    >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+      <body>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteLd) }}
         />
-      </head>
-      <body id="top">
-        <ThemeProvider>
-          <Navbar />
-          <main>{children}</main>
-          <Footer />
-          <ThemeToast />
-        </ThemeProvider>
+        <a href="#content" className="skip">
+          Skip to content
+        </a>
+        <Navbar />
+        <main id="content" className="wrap">
+          {children}
+        </main>
+        <Footer />
       </body>
     </html>
   );

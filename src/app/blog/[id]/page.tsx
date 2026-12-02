@@ -1,147 +1,94 @@
 /** @format */
 
-import { getAllPostIds, getPostData } from "@/lib/posts";
-import { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { format, parseISO } from "date-fns";
-import ReadingProgress from "@/components/ReadingProgress";
-import styles from "../../pages.module.css";
+import { getAllPostIds, getPostData } from "@/lib/posts";
+import { NAME, SITE_URL, abs, og } from "@/lib/site";
 
 type Params = Promise<{ id: string }>;
 
-const SITE_URL = "https://muhammadrahmatullah.com";
-
-export async function generateMetadata({
-  params,
-}: {
-  params: Params;
-}): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { id } = await params;
-  const postData = await getPostData(id);
-
-  const title = postData.title;
-  const description =
-    postData.excerpt || `Case study: ${postData.title} by Muhammad Rahmatullah`;
+  const post = await getPostData(id);
+  const description = post.excerpt || `${post.title}, a case study by ${NAME}.`;
+  const url = `/blog/${id}`;
 
   return {
-    title,
+    title: post.title,
     description,
-    openGraph: {
+    keywords: post.tags,
+    alternates: { canonical: url },
+    openGraph: og(url, post.title, {
       type: "article",
-      title,
       description,
-      url: `${SITE_URL}/blog/${id}`,
-      siteName: "Muhammad Rahmatullah",
-      publishedTime: postData.date,
-      authors: ["Muhammad Rahmatullah"],
-      tags: postData.tags || [],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-    },
-    alternates: {
-      canonical: `${SITE_URL}/blog/${id}`,
-    },
+      publishedTime: post.date,
+      modifiedTime: (post.updated as string | undefined) ?? post.date,
+      authors: [SITE_URL],
+      tags: post.tags || [],
+    }),
+    twitter: { card: "summary_large_image", title: post.title, description, images: ["/og-image.png"] },
   };
 }
 
 export async function generateStaticParams() {
-  const paths = getAllPostIds();
-  return paths.map((path) => ({
-    id: path.params.id,
-  }));
+  return getAllPostIds().map((p) => ({ id: p.params.id }));
 }
 
 export default async function Post({ params }: { params: Params }) {
   const { id } = await params;
-  const postData = await getPostData(id);
+  const post = await getPostData(id);
+  const url = abs(`/blog/${id}`);
 
-  // Article JSON-LD
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    headline: postData.title,
-    description: postData.excerpt || "",
-    datePublished: postData.date,
-    author: {
-      "@type": "Person",
-      name: "Muhammad Rahmatullah",
-      url: SITE_URL,
+  const ld = [
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      headline: post.title,
+      description: post.excerpt || "",
+      datePublished: post.date,
+      dateModified: (post.updated as string | undefined) ?? post.date,
+      url,
+      mainEntityOfPage: url,
+      image: abs("/og-image.png"),
+      inLanguage: "en",
+      keywords: post.tags?.join(", ") || "",
+      author: { "@type": "Person", "@id": `${SITE_URL}/#person`, name: NAME, url: SITE_URL },
+      publisher: { "@id": `${SITE_URL}/#person` },
     },
-    publisher: {
-      "@type": "Person",
-      name: "Muhammad Rahmatullah",
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+        { "@type": "ListItem", position: 2, name: "Writing", item: abs("/blog") },
+        { "@type": "ListItem", position: 3, name: post.title, item: url },
+      ],
     },
-    url: `${SITE_URL}/blog/${id}`,
-    keywords: postData.tags?.join(", ") || "",
-  };
+  ];
 
   return (
-    <div className="wrap">
-      <ReadingProgress />
+    <article>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }}
       />
-      <header className={styles.head}>
-        <div className={`${styles.kicker} boot`}>
-          <Link href="/blog" className="label link-line">
-            ← docs/rfc
-          </Link>
-          <span className="label">
-            {postData.status && (
-              <span className={postData.status === "Live" ? "" : "signal"}>
-                {postData.status === "Live" && <span className="led" />}
-                {postData.status}
-              </span>
-            )}
-          </span>
-        </div>
-        <h1 className={`${styles.titleSm} boot`} style={{ ["--d" as string]: "80ms" }}>
-          {postData.title}
-        </h1>
-        {postData.excerpt && (
-          <p className={`${styles.lede} boot`} style={{ ["--d" as string]: "160ms" }}>
-            {postData.excerpt}
-          </p>
-        )}
-        <div className={`${styles.postMeta} boot`} style={{ ["--d" as string]: "240ms" }}>
-          <div>
-            <p className="label">Published</p>
-            <time dateTime={postData.date}>
-              {format(parseISO(postData.date), "MMMM yyyy")}
-            </time>
-          </div>
-          <div>
-            <p className="label">Topics</p>
-            <div className={styles.tagRow}>
-              {postData.tags?.map((tag: string) => (
-                <span key={tag} className="tag">
-                  {tag}
-                </span>
-              ))}
-            </div>
-          </div>
-          {postData.highlight && (
-            <div>
-              <p className="label">{postData.highlightLabel || "Headline"}</p>
-              <div className={styles.postMetric}>{postData.highlight}</div>
-            </div>
-          )}
-        </div>
+      <header className="post-head">
+        <nav aria-label="Breadcrumb" className="post-meta">
+          <Link href="/blog">Writing</Link>
+        </nav>
+        <h1>{post.title}</h1>
+        <p className="post-meta">
+          <time dateTime={post.date}>{format(parseISO(post.date), "d MMMM yyyy")}</time>
+          {post.tags?.length ? <> · {post.tags.join(", ")}</> : null}
+        </p>
       </header>
 
-      <article className={styles.article}>
-        <div
-          dangerouslySetInnerHTML={{ __html: postData.contentHtml || "" }}
-          className="prose"
-        />
-        <Link href="/blog" className={`${styles.back} btn`}>
-          ← all case studies
-        </Link>
-      </article>
-    </div>
+      <div className="prose" dangerouslySetInnerHTML={{ __html: post.contentHtml || "" }} />
+
+      <Link href="/blog" className="back">
+        ← All writing
+      </Link>
+    </article>
   );
 }

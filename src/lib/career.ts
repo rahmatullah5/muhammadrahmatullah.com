@@ -8,15 +8,15 @@ export type Experience = {
   period: string;
   type: string;
   stack: string;
+  /** One line for the homepage. */
+  summary: string;
   description: string[];
 };
-
-/** Career start — used for the "uptime" counter. */
-export const CAREER_START = "2017-06-01T00:00:00+07:00";
 
 export const experiences: Experience[] = [
   {
     company: "Kredivo",
+    summary: "Lending partner integrations, loan operations tooling, data pipelines.",
     slug: "kredivo",
     stack: "Node.js · React · MySQL · ETL",
     href: "https://kredivo.com/",
@@ -24,7 +24,7 @@ export const experiences: Experience[] = [
     period: "Dec 2023 – Present",
     type: "Jakarta, Full-time",
     description: [
-      "Led the end-to-end integration of a digital bank as a new lending partner — disbursement, repayment, cancellation and reconciliation, built with no existing template.",
+      "Led the end-to-end integration of a digital bank as a new lending partner: disbursement, repayment, cancellation and reconciliation, built with no existing template.",
       "Led the optimization of the data ingestion process, reducing execution time from 10 minutes to 20 seconds.",
       "Cut the internal tool's build size by up to 50% and its Bitbucket pipeline from 30 minutes to 15 minutes.",
       "Developed and maintained internal tools for loan disbursement, repayment, and cancellation using Node.js, React.js, and MySQL.",
@@ -34,6 +34,7 @@ export const experiences: Experience[] = [
   },
   {
     company: "Stockbit",
+    summary: "Crypto market data streaming in Elixir and Kafka, about 1M trades a month.",
     slug: "stockbit",
     stack: "Elixir · Phoenix · Kafka · PostgreSQL",
     href: "https://stockbit.com/",
@@ -49,6 +50,7 @@ export const experiences: Experience[] = [
   },
   {
     company: "Mekari",
+    summary: "11 bank and merchant integration services for jurnal.id.",
     slug: "mekari",
     stack: "Rails · Java · AWS Lambda · RabbitMQ",
     href: "https://mekari.com/",
@@ -63,6 +65,7 @@ export const experiences: Experience[] = [
   },
   {
     company: "Clapping Ape",
+    summary: "Microservices and the customer site for a large Indonesian insurer.",
     slug: "clapping-ape",
     stack: "Rails · PHP · MySQL · Redis",
     href: "https://www.clappingape.com/",
@@ -71,11 +74,12 @@ export const experiences: Experience[] = [
     type: "Bandung, Full-time",
     description: [
       "Developed microservices and maintained the customer site of one of Indonesia's largest insurance providers (Heroku, AWS, Rails, MySQL, Redis).",
-      "Single-handedly designed and developed numerous applications in Ruby on Rails and PHP, improving general performance.",
+      "Designed and built several Ruby on Rails and PHP applications on my own.",
     ],
   },
   {
     company: "41 Studio",
+    summary: "Rails backends, including a video API refactor that halved running costs.",
     slug: "41-studio",
     stack: "Rails · AWS · Redis",
     role: "Ruby on Rails Engineer",
@@ -83,7 +87,6 @@ export const experiences: Experience[] = [
     type: "Cimahi, Full-time",
     description: [
       "Refactored an online video service backend API, reducing overhead costs by 50% (AWS, Elastic Transcoder, Firebase Cloud Messaging, Rails, Redis).",
-      "Developed numerous applications that increased user-friendliness by 20%.",
     ],
   },
 ];
@@ -121,7 +124,7 @@ export const talks = [
   },
   {
     year: "2021",
-    title: "Industrial Trainer & Software Engineer Mentor — 30 mentees",
+    title: "Industrial trainer and software engineering mentor, 30 mentees",
     where: "Glints, Ministry of Education of Indonesia program",
     href: "https://drive.google.com/file/d/1hvPhPv7u25FCX8VwEPbnK8blpAFj6SbN/view?usp=sharing",
   },

@@ -1,323 +1,161 @@
 /** @format */
 
-import fs from "fs";
-import path from "path";
+import type { Metadata } from "next";
 import Link from "next/link";
-import Benchmarks from "@/components/Benchmarks";
-import Reveal from "@/components/Reveal";
-import SystemMap from "@/components/SystemMap";
-import Uptime from "@/components/Uptime";
-import WorkIndex from "@/components/WorkIndex";
-import { certifications, championship, experiences, talks } from "@/lib/career";
-import { getAllTags, getSortedPostsData } from "@/lib/posts";
-import styles from "./page.module.css";
+import { format, parseISO } from "date-fns";
+import { experiences, talks } from "@/lib/career";
+import { getSortedPostsData } from "@/lib/posts";
+import { EMAIL, GITHUB, LINKEDIN, NAME, ROLE, SITE_URL, person, og } from "@/lib/site";
 
-const load = [
-  { value: "0→1", unit: "lender channel", label: "new digital-bank partner integration, sole engineering PIC" },
-  { value: "1M", unit: "trades / mo", label: "real-time crypto market data, Elixir + Kafka" },
-  { value: "11", unit: "services", label: "bank & merchant integrations for jurnal.id" },
-  { value: "Rp 1B", unit: "recorded", label: "in shared family wallets on Sedompet" },
+export const metadata: Metadata = {
+  title: { absolute: `${NAME}, ${ROLE} in Jakarta` },
+  alternates: { canonical: "/" },
+  openGraph: og("/", `${NAME}, ${ROLE}`),
+};
+
+const results = [
+  { what: "Data ingestion job", where: "Kredivo", before: "10 min", after: "20 s" },
+  {
+    what: "Lender data snapshot query",
+    where: "Kredivo",
+    before: "2–3 min",
+    after: "14 s",
+    href: "/blog/lender-snapshot-etl-optimization",
+  },
+  { what: "Internal tool CI pipeline", where: "Kredivo", before: "30 min", after: "15 min" },
+  { what: "Customer-reported issues", where: "Mekari", before: "", after: "−80%" },
+  { what: "Video API running cost", where: "41 Studio", before: "", after: "−50%" },
 ];
 
-const spec: [string, React.ReactNode][] = [
-  ["role", "Senior Software Engineer"],
-  ["org", "Kredivo — lending infrastructure"],
-  ["region", "Jakarta, ID (UTC+7)"],
-  ["runtime", "Ruby · Elixir · Go · Node.js"],
-  ["storage", "PostgreSQL · MySQL · Redis · Kafka"],
-  ["uptime", <Uptime key="u" />],
-];
-
-/** Show an image only if its file was added to /public. */
-const hasPublic = (src: string) =>
-  fs.existsSync(path.join(process.cwd(), "public", src));
+const profileLd = {
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  url: SITE_URL,
+  mainEntity: person,
+};
 
 export default function Home() {
   const posts = getSortedPostsData();
-  const allTags = getAllTags();
-  const champImg = [championship.photo, championship.certificate].find(hasPublic);
-  const issuers = certifications.reduce<Record<string, number>>((acc, c) => {
-    acc[c.issuer] = (acc[c.issuer] ?? 0) + 1;
-    return acc;
-  }, {});
 
   return (
     <>
-      {/* ── Hero ── */}
-      <section className={`wrap ${styles.hero}`}>
-        <div className={styles.heroTop}>
-          <div>
-            <p className={`label boot ${styles.kicker}`}>
-              <span className="signal">$</span> whoami
-            </p>
-            <h1 className={`boot ${styles.headline}`} style={{ ["--d" as string]: "80ms" }}>
-              I build the systems <span className="signal">money</span> moves
-              through.
-            </h1>
-            <p className={`boot ${styles.lede}`} style={{ ["--d" as string]: "160ms" }}>
-              Muhammad Rahmatullah. Backend engineer since 2017 — lender
-              integrations, data pipelines and event streams for fintech,
-              crypto and SaaS. I write the RFC, ship it, then make it fast.
-            </p>
-            <div className={`boot ${styles.ctas}`} style={{ ["--d" as string]: "240ms" }}>
-              <Link href="/blog" className="btn btn--primary">
-                Read the RFCs →
-              </Link>
-              <a href="/resume.pdf" className="btn" download>
-                resume.pdf ↓
-              </a>
-            </div>
-          </div>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(profileLd) }}
+      />
 
-          <dl className={`panel boot ${styles.spec}`} style={{ ["--d" as string]: "200ms" }}>
-            <div className="panel-bar">
-              <span>
-                <b>node</b> / m.rahmatullah
-              </span>
-              <span>
-                <span className="led" />
-                healthy
-              </span>
-            </div>
-            {spec.map(([k, v]) => (
-              <div key={k} className={styles.specRow}>
-                <dt>{k}</dt>
-                <dd>{v}</dd>
+      <div className="intro">
+        <h1>{NAME}</h1>
+        <p>
+          I&apos;m a senior software engineer at Kredivo in Jakarta. I work on
+          the lending side: bank partner integrations, the internal tools that
+          disburse and collect loans, and the data jobs behind them.
+        </p>
+        <p>
+          Before Kredivo I built a real-time crypto market data service in
+          Elixir at Stockbit, bank and merchant integrations for jurnal.id at
+          Mekari, and Rails apps at two Bandung agencies. I&apos;ve been
+          writing backend code for a living since 2017.
+        </p>
+        <ul className="links-inline">
+          <li>
+            <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+          </li>
+          <li>
+            <a href={GITHUB} rel="me">
+              GitHub
+            </a>
+          </li>
+          <li>
+            <a href={LINKEDIN} rel="me">
+              LinkedIn
+            </a>
+          </li>
+          <li>
+            <a href="/resume.pdf">Résumé (PDF)</a>
+          </li>
+        </ul>
+      </div>
+
+      <section aria-labelledby="writing">
+        <h2 id="writing">Writing</h2>
+        <ul className="entries">
+          {posts.map((p) => (
+            <li key={p.id}>
+              <time className="when" dateTime={p.date}>
+                {format(parseISO(p.date), "MMM yyyy")}
+              </time>
+              <div className="what">
+                <Link href={`/blog/${p.id}`} className="title">
+                  {p.title}
+                </Link>
+                {p.excerpt && <span className="sub">{p.excerpt}</span>}
               </div>
-            ))}
-          </dl>
-        </div>
-
-        <div className="boot" style={{ ["--d" as string]: "320ms" }}>
-          <SystemMap />
-        </div>
-      </section>
-
-      {/* ── Benchmarks ── */}
-      <section className="wrap section">
-        <Reveal className="sec-head">
-          <span>
-            <b>§01</b>benchmarks
-          </span>
-          <span>production numbers</span>
-        </Reveal>
-        <Reveal as="h2" className="sec-title">
-          Measured, <span className="dim">not claimed.</span>
-        </Reveal>
-        <Reveal>
-          <Benchmarks />
-        </Reveal>
-        <Reveal className={styles.load}>
-          {load.map((l) => (
-            <div key={l.label} className={styles.loadCell}>
-              <p className={styles.loadValue}>
-                {l.value} <span>{l.unit}</span>
-              </p>
-              <p className={styles.loadLabel}>{l.label}</p>
-            </div>
-          ))}
-        </Reveal>
-      </section>
-
-      {/* ── RFCs ── */}
-      <section className="wrap section" style={{ paddingTop: 0 }}>
-        <Reveal className="sec-head">
-          <span>
-            <b>§02</b>case studies
-          </span>
-          <Link href="/blog" className="link-line">
-            all {posts.length} →
-          </Link>
-        </Reveal>
-        <Reveal as="h2" className="sec-title">
-          Written like RFCs. <span className="dim">Context, trade-offs, results.</span>
-        </Reveal>
-        <Reveal>
-          <WorkIndex posts={posts} allTags={allTags} />
-        </Reveal>
-      </section>
-
-      {/* ── Deploy log ── */}
-      <section className="wrap section" style={{ paddingTop: 0 }}>
-        <Reveal className="sec-head">
-          <span>
-            <b>§03</b>deploy history
-          </span>
-          <Link href="/about" className="link-line">
-            full changelog →
-          </Link>
-        </Reveal>
-        <Reveal as="h2" className="sec-title">
-          Since 2017. <span className="dim">Five releases.</span>
-        </Reveal>
-        <Reveal className={`panel ${styles.deploys}`}>
-          <div className="panel-bar">
-            <span>
-              <b>git log</b> --career --oneline
-            </span>
-            <span>2017 → now</span>
-          </div>
-          <ol>
-            {experiences.map((e, i) => {
-              const current = i === 0;
-              return (
-                <li key={e.company}>
-                  <Link href={`/about#${e.slug}`} className={styles.deploy}>
-                    <span className={styles.ver}>
-                      v{experiences.length - i}.0
-                    </span>
-                    <span className={styles.period}>{e.period}</span>
-                    <span className={styles.company}>{e.company}</span>
-                    <span className={styles.role}>
-                      {e.role}
-                      <span className={styles.stack}>{e.stack}</span>
-                    </span>
-                    <span className={styles.state}>
-                      {current ? (
-                        <span className="chip chip--ok">
-                          <span className="led" />
-                          running
-                        </span>
-                      ) : (
-                        <span className={styles.retired}>shipped</span>
-                      )}
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-            <li>
-              <a href="#off-duty" className={`${styles.deploy} ${styles.deployPre}`}>
-                <span className={styles.ver}>v0.1</span>
-                <span className={styles.period}>{championship.date}</span>
-                <span className={styles.company}>{championship.game}</span>
-                <span className={styles.role}>
-                  National esports champion, while still in school
-                  <span className={styles.stack}>{championship.event}</span>
-                </span>
-                <span className={styles.state}>
-                  <span className="chip chip--signal">#1</span>
-                </span>
-              </a>
             </li>
-          </ol>
-          <p className={styles.deployFoot}>
-            + MBA, Bandung Institute of Technology · Engineering Excellence
-            Award, Kredivo · {talks.length - 1} talks · 30 mentees ·{" "}
-            {certifications.length} certifications
-          </p>
-        </Reveal>
+          ))}
+        </ul>
       </section>
-      {/* ── Off duty ── */}
-      <section id="off-duty" className="wrap section" style={{ paddingTop: 0 }}>
-        <Reveal className="sec-head">
-          <span>
-            <b>§04</b>off the keyboard
-          </span>
-          <Link href="/about" className="link-line">
-            talks &amp; certs →
-          </Link>
-        </Reveal>
-        <Reveal as="h2" className="sec-title">
-          Speaker, mentor, <span className="dim">and a national champion in 2012.</span>
-        </Reveal>
 
-        <div className={styles.off}>
-          <Reveal className={`panel ${styles.champ}`}>
-            <div className="panel-bar">
-              <span>
-                <b>achievement.log</b> / {championship.year}
-              </span>
-              <span className="signal">unlocked</span>
-            </div>
-            {champImg && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={champImg}
-                alt={`${championship.game} national championship ${championship.year}`}
-                className={styles.champImg}
-              />
-            )}
-            <div className={styles.champBody}>
-              <p className={styles.champRank}>#1</p>
-              <div>
-                <h3 className={styles.champTitle}>
-                  National champion — {championship.game}
-                </h3>
-                <p className={styles.champSub}>
-                  Won {championship.event} with a {championship.team}, before I
-                  ever wrote a line of production code. Still in school.
-                </p>
-              </div>
-            </div>
-            <dl className={styles.champStats}>
-              <div>
-                <dt>event</dt>
-                <dd>{championship.event}</dd>
-              </div>
-              <div>
-                <dt>organizer</dt>
-                <dd>{championship.organizer}</dd>
-              </div>
-              <div>
-                <dt>prize</dt>
-                <dd className="signal">{championship.prize}</dd>
-              </div>
-              <div>
-                <dt>date</dt>
-                <dd>{championship.date}</dd>
-              </div>
-            </dl>
-          </Reveal>
-
-          <Reveal className={`panel ${styles.talks}`} delay={80}>
-            <div className="panel-bar">
-              <span>
-                <b>talks</b> / speaking &amp; mentoring
-              </span>
-              <span className="num">{talks.length}</span>
-            </div>
-            <ol>
-              {talks.map((t) => (
-                <li key={t.title}>
-                  <a href={t.href} target="_blank" rel="noopener noreferrer">
-                    <span className={styles.ver}>{t.year}</span>
-                    <span>
-                      <span className={styles.talkTitle}>{t.title}</span>
-                      <span className={styles.stack}>{t.where}</span>
-                    </span>
-                  </a>
-                </li>
+      <section aria-labelledby="results">
+        <h2 id="results">A few numbers from production</h2>
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>What</th>
+                <th>Where</th>
+                <th className="num">Before</th>
+                <th className="num">After</th>
+              </tr>
+            </thead>
+            <tbody>
+              {results.map((r) => (
+                <tr key={r.what}>
+                  <td>{r.href ? <Link href={r.href}>{r.what}</Link> : r.what}</td>
+                  <td className="muted">{r.where}</td>
+                  <td className="num muted">{r.before || "–"}</td>
+                  <td className="num">{r.after}</td>
+                </tr>
               ))}
-            </ol>
-          </Reveal>
-
-          <Reveal className={`panel ${styles.certs}`} delay={160}>
-            <div className="panel-bar">
-              <span>
-                <b>certs</b> / verified credentials
-              </span>
-              <span>
-                {Object.entries(issuers)
-                  .map(([k, v]) => `${k} ×${v}`)
-                  .join(" · ")}
-              </span>
-            </div>
-            <ul>
-              {certifications.map((c) => (
-                <li key={c.href}>
-                  <a href={c.href} target="_blank" rel="noopener noreferrer">
-                    <span className={styles.check}>✓</span>
-                    <span>{c.name}</span>
-                    <span className={styles.stack}>
-                      {c.issuer} · {c.year}
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </Reveal>
+            </tbody>
+          </table>
         </div>
+      </section>
+
+      <section aria-labelledby="work">
+        <h2 id="work">Work</h2>
+        <ul className="entries">
+          {experiences.map((e) => (
+            <li key={e.company}>
+              <span className="when">{e.period.replace(/\b[A-Z][a-z]+ /g, "")}</span>
+              <div className="what">
+                <Link href={`/about#${e.slug}`} className="title">
+                  {e.company}
+                </Link>
+                <span className="sub">
+                  {e.role}. {e.summary}
+                </span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="talks">
+        <h2 id="talks">Talks and mentoring</h2>
+        <ul className="entries">
+          {talks.map((t) => (
+            <li key={t.title}>
+              <span className="when">{t.year}</span>
+              <div className="what">
+                <a href={t.href} className="title">
+                  {t.title}
+                </a>
+                <span className="sub">{t.where}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
       </section>
     </>
   );
