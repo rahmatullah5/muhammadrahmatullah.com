@@ -7,7 +7,7 @@ import { getSortedPostsData } from "@/lib/posts";
 import { NAME, og } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Writing",
+  title: "Writing: Engineering Case Studies",
   description:
     "Engineering case studies by Muhammad Rahmatullah: lender integrations, ETL performance work, onboarding, and side projects. Problem, constraints, decisions, results.",
   alternates: { canonical: "/blog" },

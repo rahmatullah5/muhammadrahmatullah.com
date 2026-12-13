@@ -5,7 +5,7 @@ import { certifications, championship, experiences, talks } from "@/lib/career";
 import { NAME, abs, person, og } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "About",
+  title: "About: Work History, Talks & Education",
   description:
     "Work history, talks, open source, education and certifications of Muhammad Rahmatullah, senior software engineer at Kredivo (previously Stockbit, Mekari).",
   alternates: { canonical: "/about" },
