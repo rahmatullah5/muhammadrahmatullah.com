@@ -14,7 +14,7 @@ export const GITHUB = "https://github.com/rahmatullah5";
 export const LINKEDIN = "https://www.linkedin.com/in/mrahmatullah/";
 
 export const DESCRIPTION =
-  "Muhammad Rahmatullah is a senior backend engineer in Jakarta working on lending integrations and data pipelines at Kredivo. Ruby, Elixir, Node.js, PostgreSQL.";
+  "Muhammad Rahmatullah is a senior backend engineer in Jakarta: lending integrations and data pipelines at Kredivo, co-founder of Duonout. Ruby, Elixir, Node.js, PostgreSQL.";
 
 export const abs = (path: string) => `${SITE_URL}${path === "/" ? "" : path}`;
 
@@ -51,7 +51,8 @@ export const person = {
     "Lending systems",
     "Backend engineering",
   ],
-  sameAs: [GITHUB, LINKEDIN],
+  // Same person elsewhere: profiles plus his founder page on the Duonout site.
+  sameAs: [GITHUB, LINKEDIN, "https://www.duonout.com/about/rahmatullah"],
 } as const;
 
 /** Open Graph block for a page. Child routes replace the parent's whole
