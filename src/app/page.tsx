@@ -64,6 +64,10 @@ export default function Home() {
           two-person engineering studio, with Fajar Saputro Juliantoro. We do
           architecture and product builds for startups and growing businesses.
         </p>
+        <p>
+          I&apos;m available for freelance backend work and open to full-time
+          offers. <Link href="/hire">See how to hire me</Link>.
+        </p>
         <ul className="links-inline">
           <li>
             <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
