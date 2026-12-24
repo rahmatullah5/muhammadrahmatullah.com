@@ -1,22 +1,26 @@
 /** @format */
 
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { DESCRIPTION, NAME, ROLE, SITE_URL } from "@/lib/site";
 
-const sans = IBM_Plex_Sans({
-  subsets: ["latin"],
-  weight: ["400", "600"],
+// Self-hosted (latin subset): fetching from Google Fonts at build time broke builds.
+const sans = localFont({
+  src: [
+    { path: "./fonts/ibm-plex-sans-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/ibm-plex-sans-latin-600-normal.woff2", weight: "600", style: "normal" },
+  ],
   variable: "--font-sans",
   display: "swap",
 });
 
-const mono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400"],
+const mono = localFont({
+  src: "./fonts/ibm-plex-mono-latin-400-normal.woff2",
+  weight: "400",
+  style: "normal",
   variable: "--font-mono",
   display: "swap",
 });
