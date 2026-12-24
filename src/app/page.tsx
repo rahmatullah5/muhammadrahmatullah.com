@@ -5,7 +5,7 @@ import Link from "next/link";
 import { format, parseISO } from "date-fns";
 import { experiences, talks } from "@/lib/career";
 import { getSortedPostsData } from "@/lib/posts";
-import { EMAIL, GITHUB, LINKEDIN, NAME, ROLE, SITE_URL, TITLES, person, og } from "@/lib/site";
+import { EMAIL, GITHUB, LINKEDIN, NAME, ROLE, SITE_URL, TITLES, person, portrait, og } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: { absolute: `${NAME}, ${ROLE} in Jakarta` },
@@ -31,6 +31,7 @@ const profileLd = {
   "@context": "https://schema.org",
   "@type": "ProfilePage",
   url: SITE_URL,
+  primaryImageOfPage: { "@id": portrait["@id"] },
   mainEntity: person,
 };
 
