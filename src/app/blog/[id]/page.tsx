@@ -86,6 +86,11 @@ export default async function Post({ params }: { params: Params }) {
 
       <div className="prose" dangerouslySetInnerHTML={{ __html: post.contentHtml || "" }} />
 
+      <p className="post-cta">
+        Need similar work done? I take freelance backend projects and job
+        offers. <Link href="/hire">Hire me</Link>.
+      </p>
+
       <Link href="/blog" className="back">
         ← All writing
       </Link>
