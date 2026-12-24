@@ -64,7 +64,7 @@ export default function AboutPage() {
       <div className="intro">
         <h1>About</h1>
         <p>
-          I&apos;m a backend engineer based in Jakarta. Most of my work has been
+          I&apos;m a senior software engineer based in Jakarta. Most of my work has been
           in fintech: lending at Kredivo, crypto trading at Stockbit, and
           accounting software at Mekari. The work I&apos;ve done most is
           connecting to outside partners (banks, merchants, exchanges) and

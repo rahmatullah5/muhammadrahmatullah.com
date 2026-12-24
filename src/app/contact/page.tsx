@@ -1,13 +1,12 @@
 /** @format */
 
 import type { Metadata } from "next";
-import Link from "next/link";
 import { EMAIL, LINKEDIN, NAME, og } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Contact",
   description:
-    "Contact Muhammad Rahmatullah about freelance projects or job offers: email, LinkedIn, WhatsApp or Telegram. Based in Jakarta (UTC+7).",
+    "Contact Muhammad Rahmatullah about senior software engineer roles: email, LinkedIn, WhatsApp or Telegram. Based in Jakarta (UTC+7).",
   alternates: { canonical: "/contact" },
   openGraph: og("/contact", `Contact ${NAME}`),
 };
@@ -25,9 +24,8 @@ export default function Contact() {
       <div className="intro">
         <h1>Contact</h1>
         <p>
-          Email is the best way to reach me. I&apos;m in Jakarta, UTC+7.
-          For projects and job offers, <Link href="/hire">the hire page</Link>{" "}
-          lists what I do and what to send.
+          Email is the best way to reach me. I&apos;m in Jakarta, UTC+7,
+          and open to senior software engineer roles, remote or local.
         </p>
       </div>
 

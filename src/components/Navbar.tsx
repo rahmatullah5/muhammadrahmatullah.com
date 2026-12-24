@@ -9,7 +9,6 @@ import { NAME } from "@/lib/site";
 const links = [
   { href: "/blog", label: "Writing" },
   { href: "/about", label: "About" },
-  { href: "/hire", label: "Hire me" },
   { href: "/contact", label: "Contact" },
 ];
 

@@ -12,7 +12,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return [
     { url: abs("/"), lastModified: latest, priority: 1 },
-    { url: abs("/hire"), priority: 0.9 },
     { url: abs("/about"), lastModified: latest, priority: 0.8 },
     { url: abs("/blog"), lastModified: latest, priority: 0.8 },
     { url: abs("/contact"), priority: 0.4 },
