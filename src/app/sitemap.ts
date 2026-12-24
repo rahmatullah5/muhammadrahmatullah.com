@@ -2,7 +2,7 @@
 
 import type { MetadataRoute } from "next";
 import { getSortedPostsData } from "@/lib/posts";
-import { abs } from "@/lib/site";
+import { abs, portrait } from "@/lib/site";
 
 export const dynamic = "force-static";
 
@@ -11,7 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const latest = posts[0]?.date ? new Date(posts[0].date) : new Date();
 
   return [
-    { url: abs("/"), lastModified: latest, priority: 1 },
+    { url: abs("/"), lastModified: latest, priority: 1, images: [portrait.url] },
     { url: abs("/about"), lastModified: latest, priority: 0.8 },
     { url: abs("/blog"), lastModified: latest, priority: 0.8 },
     { url: abs("/contact"), priority: 0.4 },

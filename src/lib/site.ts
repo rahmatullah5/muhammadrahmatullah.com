@@ -18,12 +18,24 @@ export const DESCRIPTION =
 
 export const abs = (path: string) => `${SITE_URL}${path === "/" ? "" : path}`;
 
+/** Portrait for search engines only (structured data and sitemap); not shown on any page. */
+export const portrait = {
+  "@type": "ImageObject",
+  "@id": `${SITE_URL}/#portrait`,
+  url: abs("/muhammad-rahmatullah.jpg"),
+  contentUrl: abs("/muhammad-rahmatullah.jpg"),
+  width: 600,
+  height: 600,
+  caption: `${NAME}, ${ROLE} in Jakarta`,
+} as const;
+
 export const person = {
   "@type": "Person",
   "@id": `${SITE_URL}/#person`,
   name: NAME,
   honorificSuffix: TITLES,
   url: SITE_URL,
+  image: portrait,
   email: `mailto:${EMAIL}`,
   jobTitle: ROLE,
   description: DESCRIPTION,
