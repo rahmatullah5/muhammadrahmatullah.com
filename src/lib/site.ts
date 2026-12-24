@@ -14,7 +14,7 @@ export const GITHUB = "https://github.com/rahmatullah5";
 export const LINKEDIN = "https://www.linkedin.com/in/mrahmatullah/";
 
 export const DESCRIPTION =
-  "Muhammad Rahmatullah is a senior backend engineer in Jakarta (Kredivo, ex-Stockbit), available for freelance and remote work in Rails, Elixir and Node.js.";
+  "Muhammad Rahmatullah is a senior software engineer in Jakarta: fintech backends at Kredivo, previously Stockbit and Mekari. Ruby on Rails, Elixir, Node.js.";
 
 export const abs = (path: string) => `${SITE_URL}${path === "/" ? "" : path}`;
 
@@ -26,19 +26,6 @@ export const person = {
   url: SITE_URL,
   email: `mailto:${EMAIL}`,
   jobTitle: ROLE,
-  hasOccupation: {
-    "@type": "Occupation",
-    name: "Backend Software Engineer",
-    occupationLocation: { "@type": "Country", name: "Indonesia" },
-    skills: "Ruby on Rails, Elixir, Phoenix, Node.js, PostgreSQL, MySQL, Kafka",
-  },
-  contactPoint: {
-    "@type": "ContactPoint",
-    contactType: "Freelance and job inquiries",
-    email: EMAIL,
-    url: `${SITE_URL}/hire`,
-    availableLanguage: ["English", "Indonesian"],
-  },
   description: DESCRIPTION,
   worksFor: [
     { "@type": "Organization", name: "Kredivo", url: "https://kredivo.com/" },

@@ -230,11 +230,6 @@ section > h2 {
   margin-top: 4px;
 }
 
-/* Undated entries: content only */
-.entries.stacked > li {
-  grid-template-columns: 1fr;
-}
-
 @media (max-width: 560px) {
   .entries > li {
     grid-template-columns: 1fr;
@@ -335,13 +330,6 @@ th.num {
   display: block;
   overflow-x: auto;
   margin: 0 0 1.2em;
-}
-
-.post-cta {
-  margin: 40px 0 0;
-  padding-top: 20px;
-  border-top: 1px solid var(--rule);
-  color: var(--ink-2);
 }
 
 .back {
