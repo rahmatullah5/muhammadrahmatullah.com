@@ -3,8 +3,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { format, parseISO } from "date-fns";
-import { getAllPostIds, getPostData } from "@/lib/posts";
-import { NAME, SITE_URL, abs, og } from "@/lib/site";
+import { getAllPostIds, getPostData, getRelatedPosts } from "@/lib/posts";
+import { NAME, ROLE, SITE_URL, abs, og } from "@/lib/site";
 
 type Params = Promise<{ id: string }>;
 
@@ -15,7 +15,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const url = `/blog/${id}`;
 
   return {
-    title: post.title,
+    // No name suffix: it would push the topic out of the visible search title.
+    title: { absolute: post.title },
     description,
     keywords: post.tags,
     alternates: { canonical: url },
@@ -39,6 +40,7 @@ export default async function Post({ params }: { params: Params }) {
   const { id } = await params;
   const post = await getPostData(id);
   const url = abs(`/blog/${id}`);
+  const related = getRelatedPosts(id);
 
   const ld = [
     {
@@ -85,6 +87,30 @@ export default async function Post({ params }: { params: Params }) {
       </header>
 
       <div className="prose" dangerouslySetInnerHTML={{ __html: post.contentHtml || "" }} />
+
+      <p className="post-meta byline">
+        By <Link href="/about">{NAME}</Link>, {ROLE.toLowerCase()} in Jakarta.
+      </p>
+
+      {related.length > 0 && (
+        <section aria-labelledby="related">
+          <h2 id="related">Related</h2>
+          <ul className="entries">
+            {related.map((p) => (
+              <li key={p.id}>
+                <time className="when" dateTime={p.date}>
+                  {format(parseISO(p.date), "MMM yyyy")}
+                </time>
+                <div className="what">
+                  <Link href={`/blog/${p.id}`} className="title">
+                    {p.title}
+                  </Link>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <Link href="/blog" className="back">
         ← All writing

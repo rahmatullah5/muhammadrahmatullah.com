@@ -332,6 +332,10 @@ th.num {
   margin: 0 0 1.2em;
 }
 
+.byline {
+  margin-top: 40px;
+}
+
 .back {
   display: inline-block;
   margin-top: 40px;

@@ -1,7 +1,8 @@
 ---
-title: "ARA — Automated Research Assistant for Smart Money Trading"
+title: "ARA: Tracking Broker Accumulation in Indonesian Stocks"
 date: "2025-02-20"
-excerpt: "A full-stack trading intelligence platform that tracks institutional money flow to identify high-probability stock opportunities in the Indonesian market."
+updated: "2026-12-29"
+excerpt: "How I built ARA, a stock screener that tracks broker accumulation and volume-weighted prices on the Indonesian market and sends signals by web and Telegram."
 highlight: "Solo"
 highlightLabel: "design → architecture → ops"
 tags: ["Full Stack", "Go", "React", "PostgreSQL", "Personal Project"]
@@ -56,7 +57,13 @@ Without this insight, retail traders frequently buy at prices higher than instit
 
 ### System-Context Diagram
 
-> 📌 _To Be Added — system-context diagram showing the interaction between Frontend, Backend API, PostgreSQL, Redis, Telegram Bot, and external data sources._
+```
+external data sources ──► backend API ──► web dashboard
+                            │     │
+                            │     └─────► Telegram bot
+                            ▼
+                    PostgreSQL · Redis
+```
 
 ### APIs
 

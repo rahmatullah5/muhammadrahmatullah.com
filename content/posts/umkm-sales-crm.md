@@ -1,8 +1,8 @@
 ---
-title: "Sales CRM for Selling to Small Businesses Over WhatsApp"
+title: "Building a WhatsApp Sales CRM for Small Businesses (UMKM)"
 date: "2026-11-14"
-updated: "2026-12-02"
-excerpt: "An internal CRM for a small team selling websites and software to Indonesian small businesses (UMKM): WhatsApp outreach from a lead sheet, duplicate detection, deals, quotes and invoices, demo handoff to engineers, and attendance."
+updated: "2026-12-29"
+excerpt: "How I built a CRM for selling to Indonesian small businesses over WhatsApp: Google Sheet leads, duplicate detection, deals, quotes, invoices and demo handoff."
 highlight: "Sheet → invoice"
 highlightLabel: "one tool from first WhatsApp to paid invoice"
 tags: ["Full Stack", "React", "PostgreSQL", "TypeScript", "Personal Project"]

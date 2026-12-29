@@ -82,6 +82,17 @@ export function getSortedPostsData(): PostData[] {
   });
 }
 
+/** Posts sharing the most tags with the given one, newest first on ties. */
+export function getRelatedPosts(id: string, limit = 2): PostData[] {
+  const posts = getSortedPostsData();
+  const tags = new Set(posts.find((p) => p.id === id)?.tags);
+  const shared = (p: PostData) => p.tags?.filter((t) => tags.has(t)).length ?? 0;
+  return posts
+    .filter((p) => p.id !== id && shared(p) > 0)
+    .sort((a, b) => shared(b) - shared(a))
+    .slice(0, limit);
+}
+
 export function getAllPostIds() {
   if (!fs.existsSync(postsDirectory)) {
     return [];
