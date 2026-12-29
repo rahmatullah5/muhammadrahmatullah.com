@@ -7,9 +7,9 @@ import { getSortedPostsData } from "@/lib/posts";
 import { NAME, og } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Writing: Engineering Case Studies",
+  title: "Writing about backend and full-stack work",
   description:
-    "Engineering case studies by Muhammad Rahmatullah: lender integrations, ETL performance work, onboarding, and side projects. Problem, constraints, decisions, results.",
+    "Posts by Muhammad Rahmatullah on Postgres, MySQL, fintech integrations, offline web apps and the projects he has built at work and on the side.",
   alternates: { canonical: "/blog" },
   openGraph: og("/blog", `Writing by ${NAME}`),
 };

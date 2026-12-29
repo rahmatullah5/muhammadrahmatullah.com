@@ -6,10 +6,10 @@ import { mentoring, talks } from "@/lib/career";
 import { NAME, SITE_URL, abs, og } from "@/lib/site";
 
 const description =
-  "Tech talks by Muhammad Rahmatullah on MySQL, Ruby on Rails APIs, man-in-the-middle attacks, coding principles and engineering careers, plus mentoring.";
+  "Talks I've given on MySQL, building APIs with Ruby on Rails, man-in-the-middle attacks, coding principles and getting hired as a software engineer.";
 
 export const metadata: Metadata = {
-  title: "Talks: MySQL, Rails APIs & Security",
+  title: "Talks on MySQL, Rails and security",
   description,
   alternates: { canonical: "/talks" },
   openGraph: og("/talks", `Talks by ${NAME}`),

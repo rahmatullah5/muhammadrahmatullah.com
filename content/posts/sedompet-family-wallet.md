@@ -1,8 +1,8 @@
 ---
-title: "Building a Local-First Family Budgeting App With SQLite"
+title: "Building a local-first family budgeting app with SQLite"
 date: "2026-11-13"
 updated: "2026-12-29"
-excerpt: "How Sedompet works: SQLite in the browser, outbox sync to Supabase Postgres, row-level security and optional end-to-end encryption for a shared family wallet."
+excerpt: "Sedompet is a shared budgeting app for families. It runs on SQLite in the browser, syncs through Supabase Postgres and can be end-to-end encrypted."
 highlight: "1B"
 highlightLabel: "IDR recorded in shared family wallets"
 tags: ["Full Stack", "React", "PostgreSQL", "SQLite", "Personal Project"]

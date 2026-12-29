@@ -1,144 +1,46 @@
 ---
-title: "ARA: Tracking Broker Accumulation in Indonesian Stocks"
+title: "Building a broker flow screener for Indonesian stocks"
 date: "2025-02-20"
 updated: "2026-12-29"
-excerpt: "How I built ARA, a stock screener that tracks broker accumulation and volume-weighted prices on the Indonesian market and sends signals by web and Telegram."
-highlight: "Solo"
-highlightLabel: "design → architecture → ops"
+excerpt: "ARA is a stock screener I built in Go and React. It tracks which brokers are buying on the Indonesian market, at what average price, and alerts me on Telegram."
 tags: ["Full Stack", "Go", "React", "PostgreSQL", "Personal Project"]
 ---
 
-<!-- @format -->
-
-## Metadata
-
-| Field              | Detail                                                 |
-| ------------------ | ------------------------------------------------------ |
-| **Project Period** | Dec 2024 – Present                                     |
-| **Role**           | Solo Engineer (Design, Architecture, Development, Ops) |
-| **Team**           | Individual / Personal Project                          |
-| **Stakeholders**   | Personal use                                           |
-| **Status**         | Live                                                   |
-
----
-
-## Context and Scope
-
-Retail traders in the Indonesian stock market often lack visibility into what institutional brokers ("smart money") are doing. Key data like broker accumulation patterns, volume-weighted pricing, and buy consistency are available but scattered and hard to interpret.
-
-Without this insight, retail traders frequently buy at prices higher than institutions, reducing their edge and increasing risk.
-
-**ARA (Advanced Recommended Action)** is a full-stack trading intelligence platform that analyzes institutional money flow to identify high-probability stock trading opportunities.
-
-> "Don't Buy Higher Than the Institutions."  
-> If large brokers are accumulating at an average price of 2,100, buying at 2,250 means you're paying 7% more than smart money. ARA quantifies this gap and surfaces actionable signals.
-
----
-
-## Goals and Non-Goals
-
-### Goals
-
-- Build a self-hosted trading research assistant that surfaces high-conviction opportunities.
-- Automate institutional flow analysis (volume-weighted pricing, consistency tracking, probability scoring).
-- Provide actionable BUY / HOLD / AVOID recommendations with human-readable explanations.
-- Deliver recommendations via both a web dashboard and Telegram bot notifications.
-- Support automated bracket order placement with configurable TP/SL.
-
-### Non-Goals
-
-- Not intended to execute fully autonomous trading without human review.
-- Not a public SaaS product (architected for extensibility, but currently personal use).
-- No mobile-native application.
-
----
-
-## The Actual Design
-
-### System-Context Diagram
-
-```
-external data sources ──► backend API ──► web dashboard
-                            │     │
-                            │     └─────► Telegram bot
-                            ▼
-                    PostgreSQL · Redis
-```
-
-### APIs
-
-The backend exposes a RESTful API with Swagger/ReDoc documentation:
-
-- **Screener V1** — Filters stocks by MA period and minimum market value.
-- **Screener V2** — Enhanced version with detailed human-readable descriptions for each recommendation.
-- **Trade API** — Auto bracket order placement with configurable TP/SL.
-- **Auth** — Google OAuth for frontend dashboard access.
-
-**Links:**
-
-- [Frontend — ara-frontend.muhammadrahmatullah.com](https://ara-frontend.muhammadrahmatullah.com/)
-- [API Documentation](https://ara-backend-production.up.railway.app/docs)
-
-### Data Storage
-
-| Store      | Purpose                                           |
-| ---------- | ------------------------------------------------- |
-| PostgreSQL | Stock data, broker flow, screener results, orders |
-| Redis      | Caching, session management                       |
-
-- **Stock Data Ingestion**: Automated sync pipeline that ingests and normalizes stock market data from JSON sources into PostgreSQL.
-
-### Code and Pseudo-Code
-
-**Screening Methodology** — ARA evaluates each stock through multiple lenses:
-
-1. **Volume-Weighted Analysis** — Big accumulators carry more weight than small traders. A broker buying 10,000 lots has more conviction than one buying 100 lots.
-2. **Consistency Tracking** — e.g., 4 out of 5 days buying = 80% conviction.
-3. **Price Validation** — Current price vs. broker accumulation average.
-4. **Technical Confirmation** — Support/resistance levels validate entries.
-
-A "Strong BUY" signal requires: price ≤ broker average, consistency ≥ 70%, and probability of upward movement ≥ 70%.
-
-### Degree of Constraint
-
-- Must handle full IDX market data daily without timeout or data loss.
-- Financial data accuracy is non-negotiable — reconciliation logic must be deterministic.
-- Telegram notifications must be near real-time.
-
----
-
-## Alternatives Considered
-
-| Approach                 | Why Not Chosen                                                 |
-| ------------------------ | -------------------------------------------------------------- |
-| Python + Django          | Go was chosen for performance and concurrency in data pipeline |
-| Third-party screener API | No existing API provides broker-level accumulation granularity |
-| Serverless (Lambda)      | Persistent connections to DB and Telegram require long-running |
-
----
-
-## Cross-Cutting Concerns
-
-- **Authentication**: Google OAuth for dashboard; API key for Telegram bot.
-- **Observability**: Structured logging, Railway deployment metrics.
-- **Deployment**: Backend on Railway, frontend on custom subdomain.
-- **Error Handling**: Graceful degradation on data source failures.
-
----
-
-## Tech Stack
-
-- **Backend**: Go (Golang), PostgreSQL, Redis, Telegram Bot API
-- **Frontend**: React, TypeScript, Vite
-- **Infra**: Railway, custom domain DNS
-
----
-
-## Implementation & Impact
+The Indonesian stock exchange has data on which brokers are buying and selling each stock. It's useful if you want to know whether large players are accumulating something, but it's scattered and slow to go through by hand. I built ARA to do that for me every day.
 
 ![ARA Trading Platform](/blog/ara-trading.png)
 
-- Built a complete trading research platform from zero — backend, frontend, API, Telegram integration, and deployment.
-- The V2 screener provides detailed, human-readable descriptions explaining the reasoning behind every recommendation.
-- Processes and scores the full Indonesian stock market daily, surfacing only high-conviction opportunities.
-- Designed for personal use but architected with clean API contracts, making it extensible for future users.
+## The idea
+
+Say the big brokers have been buying a stock at an average of 2,100 and it now trades at 2,250. If I buy today I'm paying about 7% more than they did. ARA works out that gap for every stock and shows me the ones where it's small or negative.
+
+This is a tool for my own research. It isn't investment advice, and a signal can be wrong.
+
+## How a stock is scored
+
+Larger buyers count for more. A broker that bought 10,000 lots says more than one that bought 100.
+
+Then I look at how steady the buying is. Buying on 4 days out of 5 gives a consistency of 80%.
+
+After that the current price is compared with the average price those brokers paid, and support and resistance levels are used as a last check.
+
+A stock is marked "Strong BUY" when the price is at or below the brokers' average, consistency is at least 70%, and the estimated probability of the price going up is at least 70%.
+
+The second version of the screener also writes out the reason for each result in plain sentences, so I can see why a stock was picked and decide if I agree.
+
+## How it's built
+
+```
+market data --> Go backend --> PostgreSQL, Redis
+                    |
+                    +--> React dashboard
+                    +--> Telegram bot
+```
+
+The backend is in Go. I considered Python with Django, but the job goes through the whole market every day and Go made it easy to do that work in parallel. PostgreSQL holds the prices, broker activity, results and orders. Redis is for caching and sessions.
+
+I didn't use serverless functions because the app keeps connections open to the database and to Telegram.
+
+It can also place bracket orders with a take-profit and a stop-loss. I still review things myself, and it doesn't trade on its own.
+
+The backend runs on Railway. The [dashboard](https://ara-frontend.muhammadrahmatullah.com/) needs a Google login, and the [API docs](https://ara-backend-production.up.railway.app/docs) are open.

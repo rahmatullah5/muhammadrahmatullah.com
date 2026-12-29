@@ -91,34 +91,19 @@ describe("Blog Post Listing", () => {
   });
 });
 
-describe("Blog Post Content (RFC Format)", () => {
-  it("each post has Context and Scope section", () => {
+describe("Blog Post Content", () => {
+  // The RFC layout is optional. A post that starts one has to finish it.
+  it("RFC-style posts have all their sections", () => {
     getPostFiles().forEach((file) => {
       const content = fs.readFileSync(path.join(postsDirectory, file), "utf-8");
-      expect(content).toContain("## Context and Scope");
-    });
-  });
-
-  it("each post has Goals and Non-Goals section", () => {
-    getPostFiles().forEach((file) => {
-      const content = fs.readFileSync(path.join(postsDirectory, file), "utf-8");
-      expect(content).toContain("## Goals and Non-Goals");
-    });
-  });
-
-  it("each post has Implementation & Impact section", () => {
-    getPostFiles().forEach((file) => {
-      const content = fs.readFileSync(path.join(postsDirectory, file), "utf-8");
-      expect(content).toContain("## Implementation & Impact");
-    });
-  });
-
-  it("each post has a Metadata table", () => {
-    getPostFiles().forEach((file) => {
-      const content = fs.readFileSync(path.join(postsDirectory, file), "utf-8");
-      expect(content).toContain("## Metadata");
-      expect(content).toContain("**Project Period**");
-      expect(content).toContain("**Role**");
+      if (!content.includes("## Metadata")) return;
+      [
+        "**Project Period**",
+        "**Role**",
+        "## Context and Scope",
+        "## Goals and Non-Goals",
+        "## Implementation & Impact",
+      ].forEach((part) => expect(content).toContain(part));
     });
   });
 

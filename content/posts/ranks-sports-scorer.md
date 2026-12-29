@@ -1,8 +1,8 @@
 ---
-title: "Ranks: Padel Score Keeper and Player Shuffler in One File"
+title: "Ranks, a padel score keeper in a single HTML file"
 date: "2026-12-01"
 updated: "2026-12-29"
-excerpt: "A web app for casual padel, tennis, badminton and futsal: shuffles players into fair matches, keeps score, ranks with Elo and shares live results. No accounts."
+excerpt: "I wrote a small web app for casual padel, tennis, badminton and futsal. It shuffles players, keeps score and shares live results by link. No accounts needed."
 highlight: "1 file"
 highlightLabel: "no framework, no build step, no accounts"
 tags: ["Frontend", "JavaScript", "Personal Project"]
