@@ -1,117 +1,39 @@
 ---
-title: "How to Be an Engineering Buddy: A 90-Day Onboarding Guide"
+title: "How to be an engineering buddy for a new hire"
 date: "2025-01-05"
 updated: "2026-12-29"
-excerpt: "What an engineering buddy does for a new developer in the first 90 days: docs, domain context, introductions and check-ins, from my time as a buddy at Kredivo."
-highlight: "90 days"
-highlightLabel: "new-joiner onboarding"
+excerpt: "What I did as an engineering buddy at Kredivo during a new engineer's first 90 days: collecting docs, explaining the domain, introductions and check-ins."
 tags: ["Mentoring", "Leadership", "Kredivo"]
 ---
 
-<!-- @format -->
+In early 2025 I was the engineering buddy for someone joining Kredivo. New engineers there have a 90-day probation period, and my job was to help him find his way around during that time.
 
-An engineering buddy is the one person a new engineer can ask anything during their first months. In early 2025 I was a buddy for a new joiner at Kredivo through his 90-day probation. This is what the job involved, and what I'd tell someone doing it for the first time.
+A buddy isn't a manager or a trainer. I didn't assign his tasks or judge his work, and there was no syllabus. I was the person he could ask.
 
-## How to Be a Good Engineering Buddy
+## What new engineers get stuck on
 
-1. **Collect the documentation first.** New joiners lose time to scattered docs. Gather what they need for their first tasks and put it in order.
-2. **Explain the domain, not only the code.** Start with the projects they are assigned to: what the system is for, where its boundaries are and why it looks the way it does.
-3. **Tell them who owns what.** Not knowing the right person to ask is a common blocker. Introduce them to those people, a few at a time so it isn't overwhelming.
-4. **Hold regular 1-on-1 sessions.** Use them for what isn't written down: practical engineering advice, team culture and how people communicate.
-5. **Check in before they ask.** New people often wait too long to say they're stuck. Asking first surfaces blockers early.
-6. **Stay the same person throughout.** A single point of contact builds trust, which is why I'd avoid rotating buddies.
-7. **Leave evaluation to the manager.** A buddy supports. If you also grade, they'll stop asking you questions.
+It usually isn't the code. The documentation is spread over several places. It's hard to tell where one team's system ends and the next one begins. Nobody has explained why a project exists. And when you do have a question, you don't know who to ask.
 
-## Metadata
+## What I did
 
-| Field              | Detail                              |
-| ------------------ | ----------------------------------- |
-| **Project Period** | Q1 2025 (90-day probation period)   |
-| **Role**           | Engineering Buddy / Mentor          |
-| **Team**           | Engineering                         |
-| **Stakeholders**   | Engineering Manager, New Joiner, HR |
-| **Status**         | Completed                           |
+I started with the documents. I collected what he needed for his first tasks and put it in order, so he didn't have to search for it. Some of it was missing or out of date, and sorting that out will help the next person who joins as well.
 
----
+Then I explained the domain, mostly for the projects he was assigned to. Lending has a lot of terms and rules, and the code is hard to follow until you know what a disbursement or a repayment does.
 
-## Context and Scope
+We had regular 1-on-1s. I used them for the things nobody writes down, like how the team works, who prefers to be asked in what way, and what to watch out for in certain systems.
 
-In 2025, I was assigned as an engineering buddy for a new joiner during his 90-day probation period at Kredivo.
+I introduced him to the people he'd be working with. I spread the introductions out, because meeting ten people in your first week doesn't help much.
 
-The goal of the program was to ensure new engineers could adapt smoothly to the engineering environment — technically, operationally, and culturally — and become productive as early as possible.
+I also checked in without waiting for him to come to me. If you're new, it's easy to spend too long on a problem because you don't want to bother anyone.
 
-New joiners often face challenges such as:
+## One buddy or several?
 
-- Fragmented documentation
-- Unclear domain boundaries
-- Lack of context around ongoing projects
-- Difficulty identifying the right PIC for specific topics
+We could have rotated the role between people. I think one person is better, because it's easier to ask a silly question when you already know who you're asking. A full training programme would have been too much for one new hire.
 
-Without structured guidance, this can significantly slow down ramp-up time.
+## If you're doing this for the first time
 
----
-
-## Goals and Non-Goals
-
-### Goals
-
-- Accelerate ramp-up time for the new joiner within the 90-day probation period.
-- Provide structured domain context and practical engineering insights.
-- Build early working relationships across teams to enable smooth collaboration.
-- Identify and resolve blockers proactively.
-
-### Non-Goals
-
-- Not a formal training program (no curriculum or syllabus).
-- Not a performance evaluation role — focused purely on support and enablement.
-- Not responsible for the new joiner's task assignments or sprint planning.
-
----
-
-## Constraints
-
-- Limited time window (90 days) means prioritization is critical.
-- Documentation gaps made it harder to point the new joiner to self-serve resources.
-- Cross-team introductions needed to be timed well to avoid overwhelming the mentee.
-
----
-
-## Alternatives Considered
-
-| Approach                   | Why Not Chosen                                                  |
-| -------------------------- | --------------------------------------------------------------- |
-| Self-serve onboarding only | Documentation gaps made this insufficient                       |
-| Rotating buddy system      | Consistency matters — a single point of contact builds trust    |
-| Formal training bootcamp   | Too heavyweight for a single new joiner; buddy model is lighter |
-
----
-
-## Cross-Cutting Concerns
-
-- **Knowledge Transfer**: 1-on-1 sessions covered not just technical topics but also team culture, communication norms, and domain context.
-- **Communication**: Regular check-ins to surface blockers early.
-- **Documentation**: Helped curate and organize documentation the new joiner needed, improving resources for future hires as well.
-
----
-
-## Implementation & Impact
-
-I supported the onboarding process end-to-end during the 90-day probation period:
-
-- Helped gather and curate the documentation and requirements needed for his development tasks.
-- Provided structured explanations of domain context, especially for the projects he was assigned to.
-- Conducted 1-on-1 knowledge sharing sessions to transfer practical engineering insights beyond written documentation.
-- Introduced him to relevant team members to make collaboration easier and reduce hesitation in cross-team communication.
-- Periodically checked in to identify blockers early and ensure smooth progress.
-
-Rather than waiting for issues to surface, I proactively maintained communication to ensure he felt supported.
-
-**Results:**
-
-- Accelerated the new joiner's ramp-up time by reducing ambiguity around systems and processes.
-- Improved onboarding experience by providing structured domain clarity and direct knowledge transfer.
-- Reduced potential delays caused by documentation gaps.
-- Strengthened team collaboration by helping him build early working relationships across teams.
-- Contributed to a smoother probation journey with consistent guidance and support.
-
-This demonstrates impact beyond individual delivery — contributing to team scalability and long-term engineering capacity.
+- Get the documents ready before their first task.
+- Tell them who owns which system.
+- Put the 1-on-1s in the calendar, and keep them even when there's nothing urgent.
+- Ask how it's going before they have to tell you.
+- Leave the evaluation to their manager. People stop asking questions if they think you're grading them.

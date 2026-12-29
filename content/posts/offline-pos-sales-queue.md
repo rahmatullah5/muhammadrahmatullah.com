@@ -1,56 +1,23 @@
 ---
-title: "Building an Offline POS That Never Records a Sale Twice"
+title: "How I made a web-based POS work offline"
 date: "2026-12-29"
-excerpt: "How Duo Kasir, a browser-based point of sale, keeps selling without a signal: a local queue, sale IDs made on the phone and an API that is safe to retry."
-highlight: "Offline"
-highlightLabel: "sales wait on the phone and send once"
+excerpt: "Duo Kasir is a point of sale that runs in the browser. When the signal drops, sales wait in localStorage and get sent later without being recorded twice."
 tags: ["Full Stack", "React", "TypeScript", "Offline", "Duonout"]
 ---
 
-<!-- @format -->
+[Duo Kasir](https://duo-kasir.duonout.com) is a cashier app for small shops, cafés and salons in Indonesia. It runs in the browser on whatever phone or tablet the shop already has. That means it also depends on that phone's signal, and a cashier with a queue can't wait for the signal to come back.
 
-A shop can't stop selling because the signal dropped. But if the till sends a sale, loses the connection and sends it again, the day's total is wrong. Duo Kasir handles both with a small queue on the phone and one rule: the phone decides the sale's ID, not the server.
+Saving sales on the phone and sending them later is easy enough. The hard part is not recording the same sale twice.
 
-## Metadata
+## The problem with retrying
 
-| Field              | Detail                                                             |
-| ------------------ | ------------------------------------------------------------------ |
-| **Project Period** | Dec 2026 – Present                                                 |
-| **Role**           | Product, design, architecture and engineering                      |
-| **Team**           | [Duonout](https://www.duonout.com/portfolio/duo-kasir)             |
-| **Status**         | Live at [duo-kasir.duonout.com](https://duo-kasir.duonout.com)     |
+Say the cashier takes a payment, the app sends the sale, and the request times out. Maybe the server never got it. Or maybe the server saved it and the reply got lost on the way back. From the phone, both look the same.
 
----
+If the app doesn't retry, some sales go missing. If it does, some get counted twice and the drawer doesn't match at closing time.
 
-## Context and Scope
+## Let the phone create the sale ID
 
-[Duo Kasir](https://duo-kasir.duonout.com) is a cashier app for Indonesian shops, cafés and salons. It runs in the browser of whatever phone or tablet the shop already owns. Cashiers tap products and take cash, QRIS or a transfer, and the owner follows sales from home.
-
----
-
-## Goals and Non-Goals
-
-- Keep selling with no connection.
-- Record each sale exactly once, however many times it is sent.
-- Show the cashier what is still waiting to be sent.
-- Not a goal: running for weeks offline, or syncing between two tills without a server.
-
----
-
-## Why Retrying Is Dangerous
-
-When a request times out, the phone can't tell which of these happened:
-
-- The sale never reached the server.
-- The server saved it, and only the reply was lost.
-
-Not retrying loses sales in the first case. Retrying doubles them in the second. If the server creates the ID, it has no way to know the second request is the same sale.
-
----
-
-## The ID Is Made on the Phone
-
-Each sale gets its ID before it is sent, and keeps it through every retry. The server looks it up first:
+The phone makes the ID before it sends anything, and uses the same ID every time it retries. The server checks whether it has seen that ID:
 
 ```ts
 const dup = await q1(
@@ -60,13 +27,11 @@ const dup = await q1(
 if (dup) return { id: dup.id, number: dup.number, duplicate: true };
 ```
 
-A repeated sale gets the original receipt number back, so to the phone it looks like a normal success.
+If it has, it sends back the receipt number from the first time. The phone can treat that as a normal success.
 
----
+## The queue
 
-## The Queue
-
-Unsent sales are kept in `localStorage`, separately for each user, so they survive a closed tab. They are sent in order (simplified here):
+Unsent sales sit in `localStorage`, so they're still there if the cashier closes the tab. This is roughly how they get sent:
 
 ```ts
 for (const p of readQueue(userId)) {
@@ -74,36 +39,20 @@ for (const p of readQueue(userId)) {
     await api("/api/kasir/sales", { body: p.body });
     remove(p.id);
   } catch (e) {
-    if (isNetworkError(e)) break; // still offline: stop and try later
-    markRefused(p.id, e.message); // server said no: keep it and show why
+    if (isNetworkError(e)) break;
+    markRefused(p.id, e.message);
   }
 }
 ```
 
-The two kinds of failure need different treatment:
+If the network is down, it stops, since the next sale would fail as well. If the server refuses a sale for some other reason, the sale stays in the list with the error message next to it, and the queue moves on to the next one. I didn't want a sale to disappear without anyone knowing.
 
-- **No network:** stop. The next sale would fail too.
-- **The server refused it:** keep the sale with its message and move on. Dropping it silently would hide money from the owner, and retrying forever would block everything behind it.
+The queue runs when the browser fires its `online` event. I also run it every 20 seconds while something is waiting, because `online` only tells you the phone is connected to a network. It can be connected to Wi-Fi with no internet.
 
-The queue runs when the browser reports it is back online, and every 20 seconds while something is waiting. The timer matters because the browser's `online` event only says there is a network, not that the internet works.
+The app keeps a copy of the last data it loaded too, so the till can still open without a signal.
 
-The till also keeps the last good copy of its data, so it can open while the signal is down.
+## Do you need a local database for this?
 
----
+I didn't, for a list of unsent sales. I did use SQLite in the browser for [Sedompet](/blog/sedompet-family-wallet), my family budgeting app, because everything in it has to work offline.
 
-## Alternatives Considered
-
-| Approach                      | Why Not Chosen                                                     |
-| ----------------------------- | ------------------------------------------------------------------ |
-| Native Android app            | Installing and updating is one more hurdle for a small shop        |
-| Matching duplicates by amount and time | Two customers can buy the same coffee in the same minute  |
-| A full local database         | More than a queue needs. I did use one in [Sedompet](/blog/sedompet-family-wallet), where all data has to work offline |
-
----
-
-## Implementation & Impact
-
-- The till keeps working through a lost connection and sends sales when it returns.
-- Sales, stock movements and shifts are saved in one transaction, so they always agree.
-- Prices come from the server. The till sends only items and quantities.
-- You can try it with a sample café at [duo-kasir.duonout.com](https://duo-kasir.duonout.com), no sign-up needed.
+The [demo café](https://duo-kasir.duonout.com) opens without signing up. Turn off your connection and make a sale if you want to see it working.

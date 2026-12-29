@@ -1,126 +1,41 @@
 ---
-title: "Loan Channeling: Integrating a Digital Bank as a Lender"
+title: "Integrating a digital bank for loan channeling"
 date: "2025-02-10"
 updated: "2026-12-29"
-excerpt: "How I built a loan channeling integration with a digital bank: disbursement, repayment and cancellation APIs, idempotent processing and daily reconciliation."
-highlight: "0 → 1"
-highlightLabel: "new lender channel, sole engineering PIC"
+excerpt: "Notes from connecting a digital bank to our loan system at Kredivo: disbursement, repayment and cancellation, file formats, safe retries and reconciliation."
 tags: ["Backend", "Integration", "Kredivo", "Fintech"]
 ---
 
-<!-- @format -->
+In loan channeling, the customer borrows through one company's app and the money comes from a partner bank. In early 2025 I was the only engineer in charge of connecting a new digital bank to Kredivo's loan system.
 
-In loan channeling, a lending platform originates the loan and a partner bank funds it, so both sides must agree on every rupiah. In early 2025 I was the only engineer in charge of connecting a new digital bank to our loan system. This covers the design, the constraints and how the two sets of books were kept in line.
+I've left out the bank's name, our internal system names and the business figures.
 
-## Metadata
+## What had to work
 
-| Field              | Detail                                                               |
-| ------------------ | -------------------------------------------------------------------- |
-| **Project Period** | Q1 2025                                                              |
-| **Role**           | Sole Engineering PIC (Design, Implementation, External Coordination) |
-| **Team**           | Engineering, Data/ETL, Infrastructure                                |
-| **Stakeholders**   | Product Manager, Digital Bank Partner (External), Engineering Lead   |
-| **Status**         | Delivered to Production                                              |
+Loans needed to go through the whole cycle with the new bank: disbursement, repayment and cancellation. On top of that, both sides had to end up with the same records. If our books say a loan was cancelled and theirs say it was paid out, someone has a problem.
 
-> Partner name, internal system names and business figures are withheld. The engineering problem is described as it was.
-
----
-
-## Context and Scope
-
-In 2025, the company started a new channeling partnership with a **digital bank**. This required building an entirely new lender integration covering disbursement, repayment, cancellation, and reporting flows.
-
-There was no existing template for this specific model, no centralized metadata documentation, and several internal systems (the loan core, the lender service, ETL and infrastructure) needed to be aligned.
-
-The channel was expected to carry a large share of new loan volume, which made the integration strategically important and financially sensitive: every rupiah disbursed had to reconcile against the partner's books.
-
----
-
-## Goals and Non-Goals
-
-### Goals
-
-- Enable the end-to-end loan lifecycle (disbursement, repayment, cancellation) for the new channel.
-- Establish reliable BigQuery snapshot reporting for financial reconciliation.
-- Ensure financial correctness in a high-volume environment.
-- Create a structured integration foundation reusable for future lender partnerships.
-
-### Non-Goals
-
-- Not redesigning the loan-core architecture.
-- Not building a generic lender onboarding framework (focused on this partner's requirements).
-- Not migrating existing lender integrations.
-
----
-
-## The Actual Design
-
-### System Context
+We had integrated lenders before, but this partnership worked differently and there was nothing I could copy. The knowledge I needed was also spread across several systems and teams, with no single document describing it. I mapped the fields from one system to another by hand and checked the data flows with the owner of each one.
 
 ```
-mobile app ──► lender service ──► loan core (MySQL) ──► partner bank
-                                      │
-                                      └─► ETL / DAG ──► BigQuery snapshots ──► reconciliation
+mobile app --> lender service --> loan core (MySQL) --> partner bank
+                                       |
+                                       +--> ETL --> BigQuery snapshots --> reconciliation
 ```
 
-### APIs
+## Making it safe to run twice
 
-- **Disbursement API**: Handles loan creation and fund transfer to the partner bank.
-- **Repayment API**: Processes incoming repayment data and reconciles with loan-core records.
-- **Cancellation API**: Manages loan cancellation flow with proper state transitions.
-- **Reporting**: BigQuery snapshot generation for downstream financial reporting.
+Jobs fail halfway and messages get delivered more than once. In a loan system that could mean paying someone twice. The processing runs through cron jobs and queues, and I made each step idempotent, so running it again doesn't change the result.
 
-### Data Storage
+## Reconciliation
 
-| Store    | Purpose                                                              |
-| -------- | -------------------------------------------------------------------- |
-| MySQL    | Loan-core transactional data (disbursement, repayment, cancellation) |
-| BigQuery | Snapshot-based reporting and reconciliation                          |
+Every day the records in our loan system are compared with the bank's. For our side I used snapshots in BigQuery, so the comparison isn't reading tables that are changing at the same time. I agreed on the snapshot structure with the ETL team, who built the pipelines.
 
-### Degree of Constraint
+## Working with the bank
 
-- Financial data accuracy is critical — even small discrepancies at this volume mean real exposure.
-- No staging environment could replicate production-scale data characteristics.
-- Integration had to work across multiple internal systems with no centralized metadata documentation.
-- The partner bank had its own file format and validation requirements.
+The bank had its own file format and its own validation rules. I dealt with their team directly on both, and on how the matching should work.
 
----
+## What I decided not to do
 
-## Alternatives Considered
+I could have built a general framework for adding any lender. There wasn't time, and with one example of this kind of partnership I'd have been guessing at what the next one needs. I kept the parts separate enough to reuse and left it at that.
 
-| Approach                               | Why Not Chosen                                                           |
-| -------------------------------------- | ------------------------------------------------------------------------ |
-| Reuse existing lender template         | This channeling model had no existing template match                     |
-| Build a generic lender framework first | Time constraints; the partnership was a high-priority initiative         |
-| Skip BigQuery snapshots                | Financial reporting and reconciliation required structured snapshot data |
-
----
-
-## Cross-Cutting Concerns
-
-- **Data Integrity**: Idempotent processing via cron jobs and queue mechanisms.
-- **Reconciliation**: Daily reconciliation logic between loan-core and partner records.
-- **Cross-Team Coordination**: Worked directly with the ETL team (DAG pipelines), Infra team (cron, queue setup), and the partner's team (file format alignment).
-- **Documentation**: Manually mapped entities across systems due to missing centralized metadata.
-
----
-
-## Implementation & Impact
-
-I took end-to-end ownership of the integration:
-
-- Designed and implemented the full loan-core integration logic for disbursement, repayment, and cancellation.
-- Defined the BigQuery snapshot structure for partner reporting and worked closely with the ETL team so DAG pipelines matched financial requirements.
-- Coordinated with Infra to set up cron jobs, queue processing, and data persistence for reliable, idempotent processing.
-- Manually mapped entities across systems and clarified data flows with each domain PIC.
-- Acted as the sole engineering PIC communicating directly with the PM and the partner bank on file format, validation, and reconciliation logic.
-
-**Results:**
-
-- Launched a new lender channel to production on schedule.
-- Established a clear snapshot and reporting contract with the partner, reducing reconciliation risk.
-- Reduced ambiguity in cross-domain data mapping that previously lacked documentation.
-- Created a structured integration foundation reusable for future lender partnerships.
-- Kept financial correctness in a high-volume environment.
-
-This project demonstrated ownership beyond feature delivery — spanning architecture alignment, cross-team coordination, and direct external stakeholder management.
+The integration went live on schedule.

@@ -1,58 +1,23 @@
 ---
-title: "Building a Habit Tracker With Real Levels, Not Points"
+title: "Building my own habit tracker with Next.js and Postgres"
 date: "2026-12-29"
-excerpt: "How I designed Ascend, a habit tracker PWA where each level is a set of measurable milestones: the data model, web push reminders and offline logging."
-highlight: "0 points"
-highlightLabel: "every level is a number you can check"
+excerpt: "I built a habit tracker PWA for my own phone with Next.js and Postgres. How I modelled habits and levels, sent web push reminders and handled offline logging."
 tags: ["Full Stack", "Next.js", "React", "PostgreSQL", "Personal Project"]
 ---
 
-<!-- @format -->
+My goals were in one app, my workouts in another, and focus time and food in two more. If I stopped doing something, none of them noticed. Most habit apps also run on streaks and points, and 500 XP doesn't tell me if I'm running any faster.
 
-Most habit apps give you points for showing up. Points don't tell you whether you got better. I built Ascend so that a level means something you can check: "Runner" is a 5k under 35 minutes plus 40 km in the last 30 days, not 500 XP. This is the data model behind it, and how it runs as a web app on my own phone.
+So I built Ascend. It tracks fitness, skills, money and career, and I use it mostly from my Android phone. It's private, so there's no demo to link to, but here's how it works.
 
-## Metadata
+## Storing different kinds of habits
 
-| Field              | Detail                                                        |
-| ------------------ | ------------------------------------------------------------- |
-| **Project Period** | Dec 2026 – Present                                            |
-| **Role**           | Product, design and engineering                               |
-| **Team**           | Personal project, under [Duonout](https://www.duonout.com/portfolio/ascend) |
-| **Status**         | In use. Private, login only                                   |
+At first a habit looks like one number per day. Then you add a few and they don't behave the same way. Kilometres add up over the day. For weight you want the latest reading. For a 5k you want the fastest time, and lower is better.
 
----
+I gave every metric two settings. One says how entries on the same day are combined: `sum`, `max`, `min` or `last`. The other says whether higher or lower is better. With those two I don't need special code for running or for weight.
 
-## Context and Scope
+## Levels
 
-My goals lived in one app, workouts in another, focus time and food in two more. None of them noticed when I quietly stopped. Ascend puts fitness, skills, money and career in one place, used mostly from an Android phone.
-
----
-
-## Goals and Non-Goals
-
-- Every level is defined by numbers, not opinion.
-- Logging takes one tap most of the time.
-- Reminders work without an app store.
-- Not a goal: AI coaching. I want analysis I can trace back to my own logs.
-
----
-
-## A Metric Is More Than a Number
-
-Kilometres add up. Body weight doesn't. A 5k time is better when it is lower. Treating them all as "a number per day" breaks quickly, so each metric says how its entries combine and which direction is progress:
-
-| Setting  | Values              | Example                                    |
-| -------- | ------------------- | ------------------------------------------ |
-| Combine  | sum, max, min, last | km add up, best lift is max, weight is last |
-| Better   | higher, lower       | more pages is better, a lower 5k time is better |
-
-These two settings are enough to calculate totals, bests and progress without special cases per habit.
-
----
-
-## A Level Is a List of Requirements
-
-Each level stores its requirements as data:
+A level is a list of requirements stored as JSON. My "Runner" level needs a 5k in 35 minutes and 40 km in the last 30 days:
 
 ```json
 [
@@ -61,36 +26,20 @@ Each level stores its requirements as data:
 ]
 ```
 
-The statistic can be a total, a best, the latest value or the number of active days, over all time or the last N days. "Runner" is the example above: a best 5k time of 35 minutes and 40 km in 30 days.
+`stat` can be a total, a best, the latest value or the number of active days. `window` is how many days back to look, or `null` for all time. I can add a level or change a target without touching the code.
 
-Because levels are data, I can add or change one without touching the code. All requirements must hold for the level to be earned.
+In the first version you could lose a level if your numbers dropped. I took that out. Once you've earned a level you keep it, and streaks show whether you're still doing the work.
 
-### Should you lose a level?
+## Reminders on Android without a native app
 
-My first version took ranks away when the numbers stopped holding. Now a level stays earned, and streaks and streak goals show whether you're keeping it up. That keeps two questions apart: have you done it, and are you still doing it?
+Ascend is a PWA. A service worker receives web push messages, and a Vercel cron job sends them six times a day. They stop while a focus session is running. I'm the only user, so building and publishing an Android app just for notifications didn't make sense.
 
----
+## Logging without a signal
 
-## Reminders Without an App Store
+If I log something offline, it's saved on the phone and sent later. Each entry has its own ID, so sending it twice doesn't count it twice. [Duo Kasir](/blog/offline-pos-sales-queue) does the same with sales.
 
-Ascend is a PWA. A service worker receives web push messages, and a scheduled job sends them six times a day. They stay quiet during a focus session. For one user, that covers what a native app would have given me, without a second codebase.
+## The rest of the stack
 
----
+It's Next.js with server actions, React and TypeScript. The database is Postgres on Neon, with plain SQL and no ORM. Both run in Singapore so the app and its data are close together.
 
-## Logging Offline
-
-A log made without a connection waits on the phone and is sent later. Each one carries its own ID, so a sync that is cut off and retried doesn't count twice. I used the same idea for [offline sales in Duo Kasir](/blog/offline-pos-sales-queue).
-
----
-
-## Tech Stack
-
-Next.js with server actions, React, TypeScript and Postgres on Neon with plain SQL. It runs on Vercel in Singapore, next to the database.
-
----
-
-## Implementation & Impact
-
-- In use, across fitness, skills, money and career.
-- Reviews show weekly findings, personal bests and a year-long activity map, all from plain statistics.
-- New metrics and levels are data entry, not development.
+There's no AI in it. The weekly review counts and compares what I logged, so if it says I trained less this week I can look up why.

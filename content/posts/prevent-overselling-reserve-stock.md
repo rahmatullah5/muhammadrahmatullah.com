@@ -1,47 +1,19 @@
 ---
-title: "Prevent Overselling: Reserving Stock During Checkout"
+title: "How to reserve stock during checkout in Postgres"
 date: "2026-12-29"
-excerpt: "How to stop two buyers from getting the last item: on-hand and reserved stock, one conditional update, expiring holds and late payments, from Duo Toko."
-highlight: "30 min"
-highlightLabel: "stock held between ordering and paying"
+excerpt: "How my online store builder avoids selling the last item twice: a reserved column, one SQL update, a 30-minute hold, and what to do when payment comes in late."
 tags: ["Full Stack", "PostgreSQL", "TypeScript", "E-commerce", "Duonout"]
 ---
 
-<!-- @format -->
+When should an online shop take an item out of stock? If you wait for the payment, two people can pay for the last one. If you do it when the order is placed, everyone who orders and never pays is sitting on your stock.
 
-Reduce stock when a buyer pays, and two people can pay for the last item. Reduce it when they order, and unpaid orders empty your shop. The answer is to hold the stock for a limited time. This is how it works in Duo Toko, a store builder I made for small Indonesian shops, including the awkward case where the money arrives too late.
+I had to pick something for [Duo Toko](https://ecommerce.duonout.com), a store builder I made for small shops in Indonesia. I went with holding the stock for 30 minutes. If the buyer hasn't paid by then, it goes back on sale.
 
-## Metadata
+Payments in Duo Toko are still simulated. The checkout talks to a fake gateway that sends signed notifications, the way a real one would.
 
-| Field              | Detail                                                                 |
-| ------------------ | ---------------------------------------------------------------------- |
-| **Project Period** | Dec 2026 – Present                                                     |
-| **Role**           | Product, design, architecture and engineering                          |
-| **Team**           | [Duonout](https://www.duonout.com/portfolio/duo-toko)                  |
-| **Status**         | Live at [ecommerce.duonout.com](https://ecommerce.duonout.com). Payment is simulated for now |
+## On hand and reserved
 
----
-
-## Context and Scope
-
-[Duo Toko](https://ecommerce.duonout.com) lets a small shop open an online store at its own address. Its sellers often track stock in a notebook and take orders in chat, so the last item gets promised twice.
-
-Real payments aren't connected yet. The checkout talks to a simulated gateway that sends signed notifications, so the order flow is built for the real thing.
-
----
-
-## Goals and Non-Goals
-
-- The last item can be sold once.
-- Unpaid orders give their stock back without anyone doing anything.
-- A double tap on "Pay" creates one order.
-- Not a goal: reserving stock when something is put in the basket.
-
----
-
-## Two Numbers Instead of One
-
-Each product variant stores what is physically there and what is promised:
+Each product variant has two numbers. `on_hand` is what's physically in the shop and `reserved` is what's been promised to people who haven't paid yet. Buyers can order the difference.
 
 ```sql
 on_hand  int not null default 0,
@@ -51,11 +23,9 @@ constraint variant_stock check (
 )
 ```
 
-What a buyer can order is `on_hand - reserved`. The check constraint is a safety net: if code elsewhere has a bug, the write fails instead of the stock going negative.
+The check is there in case I get something wrong somewhere else. I'd rather have a failed request than negative stock.
 
----
-
-## Reserve With One Conditional Update
+## Reserving the item
 
 ```sql
 update variant
@@ -66,25 +36,13 @@ where id = $1 and store_id = $2
 returning id;
 ```
 
-If a row comes back, the stock is yours. If none does, it's sold out. There is no separate read first, so there is no gap for a second buyer. When two requests hit the same row, Postgres makes the second wait and then checks the condition again with the new values.
+If this returns a row, the buyer has the item. If it returns nothing, it's sold out.
 
-This runs inside the order's transaction. If one item in the basket is gone, the whole order is undone.
+I don't read the stock first, because another buyer could get in between the read and the write. With a single update, Postgres makes the second buyer wait for the first and then checks the condition again using the new numbers.
 
-From there an order does one of three things to stock:
+It all happens in the same transaction as the order. If a basket has three products and one of them is gone, none of them get reserved.
 
-| Event               | `on_hand` | `reserved` |
-| ------------------- | --------- | ---------- |
-| Order placed        | same      | up         |
-| Sale committed      | down      | down       |
-| Expired or cancelled | same     | down       |
-
-Every change is also written to a stock history table with its reason.
-
----
-
-## Letting Holds Expire
-
-An order holds its stock for 30 minutes. Overdue orders are picked up in small batches:
+## Giving it back after 30 minutes
 
 ```sql
 select id from orders
@@ -94,35 +52,20 @@ limit 50
 for update skip locked;
 ```
 
-`skip locked` lets several requests do this at once without waiting for each other or handling the same order twice.
+Each of these orders is marked as expired and its reserved stock is released. `skip locked` means that if two requests run this at the same time, they each take different orders.
 
----
+## When someone pays at minute 31
 
-## When the Payment Arrives Late
+This case is easy to forget. The order has expired, the stock is back on sale, and then the payment comes through. You can't just ignore it, because the buyer's money has already left their account.
 
-Someone pays at minute 31. The order has expired and the stock is released. Rejecting the payment is wrong, because the money has already moved. So the system:
+So the app tries to reserve the same items again. If they're still there, the order carries on as normal. If someone else bought them, the order is marked for a refund and the seller gets a note explaining what happened.
 
-1. Tries to reserve the same items again.
-2. If they're still there, the order continues as paid.
-3. If not, the order is marked as needing a refund, with a note telling the seller why.
+## Double taps and repeated notifications
 
-This is easy to miss when you only test payments that arrive on time.
+People tap "Pay" twice, and payment gateways send the same notification more than once.
 
----
+For the first, the browser creates a key for each checkout and there's a unique index on it, so the second tap gets the same order back. For the second, I save every notification by its ID using `on conflict do nothing` and stop if it was already there.
 
-## Safe to Repeat
+The browser only sends product IDs and quantities. Prices, promo codes and shipping are worked out on the server.
 
-- **Checkout** carries a key made in the browser. A unique index on store and key means a retry returns the same order.
-- **Payment notifications** are stored by event ID with `on conflict do nothing`. A repeated one is ignored.
-- **Signatures and amounts are checked.** An order never becomes paid from a screenshot.
-- **Prices come from the server.** The browser sends only items and quantities.
-
----
-
-## Implementation & Impact
-
-- Overselling is prevented by the database, not by careful timing.
-- Sellers get stock back from abandoned orders automatically.
-- Sample shops with a simulated payment are open to try at [ecommerce.duonout.com](https://ecommerce.duonout.com).
-
-If what you're protecting is a time slot rather than a quantity, see [preventing double bookings with a Postgres constraint](/blog/prevent-double-booking-postgres).
+You can place a test order in one of the [sample shops](https://ecommerce.duonout.com). If you're dealing with time slots, have a look at [how I handled double bookings](/blog/prevent-double-booking-postgres).
