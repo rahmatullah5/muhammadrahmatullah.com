@@ -1,13 +1,26 @@
 ---
-title: "Engineering Buddy Program 2025"
+title: "How to Be an Engineering Buddy: A 90-Day Onboarding Guide"
 date: "2025-01-05"
-excerpt: "How I supported a new joiner's 90-day onboarding as an engineering buddy, accelerating ramp-up time and strengthening team collaboration."
+updated: "2026-12-29"
+excerpt: "What an engineering buddy does for a new developer in the first 90 days: docs, domain context, introductions and check-ins, from my time as a buddy at Kredivo."
 highlight: "90 days"
 highlightLabel: "new-joiner onboarding"
 tags: ["Mentoring", "Leadership", "Kredivo"]
 ---
 
 <!-- @format -->
+
+An engineering buddy is the one person a new engineer can ask anything during their first months. In early 2025 I was a buddy for a new joiner at Kredivo through his 90-day probation. This is what the job involved, and what I'd tell someone doing it for the first time.
+
+## How to Be a Good Engineering Buddy
+
+1. **Collect the documentation first.** New joiners lose time to scattered docs. Gather what they need for their first tasks and put it in order.
+2. **Explain the domain, not only the code.** Start with the projects they are assigned to: what the system is for, where its boundaries are and why it looks the way it does.
+3. **Tell them who owns what.** Not knowing the right person to ask is a common blocker. Introduce them to those people, a few at a time so it isn't overwhelming.
+4. **Hold regular 1-on-1 sessions.** Use them for what isn't written down: practical engineering advice, team culture and how people communicate.
+5. **Check in before they ask.** New people often wait too long to say they're stuck. Asking first surfaces blockers early.
+6. **Stay the same person throughout.** A single point of contact builds trust, which is why I'd avoid rotating buddies.
+7. **Leave evaluation to the manager.** A buddy supports. If you also grade, they'll stop asking you questions.
 
 ## Metadata
 
@@ -55,25 +68,7 @@ Without structured guidance, this can significantly slow down ramp-up time.
 
 ---
 
-## The Actual Design
-
-### System-Context Diagram
-
-> 📌 _Not applicable — this is a mentoring/leadership initiative, not a technical system._
-
-### APIs
-
-> 📌 _Not applicable._
-
-### Data Storage
-
-> 📌 _Not applicable._
-
-### Code and Pseudo-Code
-
-> 📌 _Not applicable._
-
-### Degree of Constraint
+## Constraints
 
 - Limited time window (90 days) means prioritization is critical.
 - Documentation gaps made it harder to point the new joiner to self-serve resources.

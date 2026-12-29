@@ -1,13 +1,16 @@
 ---
-title: "Digital Bank Channeling Integration"
+title: "Loan Channeling: Integrating a Digital Bank as a Lender"
 date: "2025-02-10"
-excerpt: "End-to-end ownership of a brand-new lender integration with a digital bank partner — disbursement, repayment, cancellation and reconciliation, built with no existing template."
+updated: "2026-12-29"
+excerpt: "How I built a loan channeling integration with a digital bank: disbursement, repayment and cancellation APIs, idempotent processing and daily reconciliation."
 highlight: "0 → 1"
 highlightLabel: "new lender channel, sole engineering PIC"
 tags: ["Backend", "Integration", "Kredivo", "Fintech"]
 ---
 
 <!-- @format -->
+
+In loan channeling, a lending platform originates the loan and a partner bank funds it, so both sides must agree on every rupiah. In early 2025 I was the only engineer in charge of connecting a new digital bank to our loan system. This covers the design, the constraints and how the two sets of books were kept in line.
 
 ## Metadata
 

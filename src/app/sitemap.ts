@@ -8,7 +8,9 @@ export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const posts = getSortedPostsData();
-  const latest = posts[0]?.date ? new Date(posts[0].date) : new Date();
+  const latest = posts[0]?.date ? new Date(
+        Math.max(...posts.map((p) => +new Date((p.updated as string | undefined) ?? p.date))),
+      ) : new Date();
 
   return [
     { url: abs("/"), lastModified: latest, priority: 1, images: [portrait.url] },

@@ -1,13 +1,16 @@
 ---
-title: "Lender Data Snapshot: 2–3 Minutes to 14 Seconds"
+title: "Speeding Up a Slow MySQL Report: 2–3 Minutes to 14 Seconds"
 date: "2025-01-15"
-excerpt: "How I reduced a critical lender data query from 2–3 minutes down to 14 seconds through an ETL-based snapshot strategy."
+updated: "2026-12-29"
+excerpt: "How I replaced a slow MySQL reporting query with ETL snapshots, then moved production to it with a feature flag, a parallel run and daily reconciliation."
 highlight: "14s"
 highlightLabel: "down from 2–3 minutes"
 tags: ["Backend", "ETL", "Kredivo", "Performance"]
 ---
 
 <!-- @format -->
+
+A report for one of our largest lenders ran directly against MySQL and took 2–3 minutes. Tuning the query wasn't enough, because it scanned too much data at read time. I moved the work into a scheduled ETL snapshot, ran old and new side by side in production, and switched over with a feature flag. The weekly average went from 2.63 minutes to 14.75 seconds.
 
 ## Metadata
 
@@ -58,7 +61,14 @@ Given the partner's scale, reliability and data consistency were critical. We co
 
 ### System-Context Diagram
 
-> 📌 _To Be Added — diagram showing the old direct-query path vs. the new ETL snapshot path, including the parallel-run strategy._
+```
+Before:  MySQL ◄──direct query, 2–3 min── lender report
+
+After:   MySQL ──► ETL / DAG (scheduled) ──► snapshot ──► lender report
+
+During the switch, both paths ran and a feature flag chose
+which one the consumers read.
+```
 
 ### APIs
 

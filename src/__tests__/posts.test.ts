@@ -122,6 +122,21 @@ describe("Blog Post Content (RFC Format)", () => {
     });
   });
 
+  it("no unfinished placeholder sections", () => {
+    getPostFiles().forEach((file) => {
+      const content = fs.readFileSync(path.join(postsDirectory, file), "utf-8");
+      expect(content).not.toMatch(/To Be Added|Not applicable/i);
+    });
+  });
+
+  it("titles and excerpts fit in a search result", () => {
+    getPostFiles().forEach((file) => {
+      const { data } = matter(fs.readFileSync(path.join(postsDirectory, file), "utf-8"));
+      expect(data.title.length).toBeLessThanOrEqual(60);
+      expect(data.excerpt.length).toBeLessThanOrEqual(160);
+    });
+  });
+
   it("no empty links in any post", () => {
     getPostFiles().forEach((file) => {
       const content = fs.readFileSync(path.join(postsDirectory, file), "utf-8");
