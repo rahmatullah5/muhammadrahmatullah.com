@@ -230,6 +230,18 @@ section > h2 {
   margin-top: 4px;
 }
 
+/* Undated entries: content only */
+.entries.stacked > li {
+  grid-template-columns: 1fr;
+}
+.entries.stacked p {
+  margin: 6px 0;
+  color: var(--ink-2);
+}
+.entries.stacked ul {
+  margin-bottom: 6px;
+}
+
 @media (max-width: 560px) {
   .entries > li {
     grid-template-columns: 1fr;

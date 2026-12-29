@@ -106,42 +106,110 @@ export const experiences: Experience[] = [
   },
 ];
 
-export const talks = [
+export type Talk = {
+  slug: string;
+  title: string;
+  /** ISO date (first day for multi-day events), taken from the poster or certificate. */
+  date?: string;
+  when: string;
+  event: string;
+  summary: string;
+  points?: string[];
+  link?: { label: string; href: string };
+};
+
+export const talks: Talk[] = [
   {
-    year: "2025",
+    slug: "ai-engineers-digital-innovation",
     title: "Big Data, Smart Solutions: AI Engineers as Digital Innovation Architects",
-    where: "Guest speaker for Kredivo at UPN Veteran Jakarta",
-    href: "https://drive.google.com/file/d/1SwL81IlnRy8ZsjDxQJNfekKEDUvbDCTn/view?usp=sharing",
+    date: "2025-09-11",
+    when: "11 September 2025",
+    event: "IDEAS 2025 national seminar, HIMASIFO, UPN Veteran Jakarta",
+    summary: "Guest speaker for Kredivo at a seminar run by the university's information systems students.",
+    link: {
+      label: "Speaker certificate",
+      href: "https://drive.google.com/file/d/1SwL81IlnRy8ZsjDxQJNfekKEDUvbDCTn/view?usp=sharing",
+    },
   },
   {
-    year: "2023",
-    title: "Man in the Middle: Mitigation and Prevention",
-    where: "Internal Stockbit engineering talk",
-    href: "https://drive.google.com/file/d/1aMDppjmW4_RxJKkYq8B2loFpcWUdGGWe/view?usp=sharing",
-  },
-  {
-    year: "2023",
+    slug: "mysql-and-database",
     title: "MySQL and Database",
-    where: "Guest speaker for Stockbit at dibimbing.id",
-    href: "https://drive.google.com/file/d/1oHBUmL7ONeL2lpHR0dqjnn-DabuwD02l/view?usp=sharing",
+    date: "2023-01-23",
+    when: "23–27 January 2023",
+    event: "Digital Skill Fair 11.0: Back-End Web Dev, dibimbing.id",
+    summary:
+      "Guest speaker for Stockbit in a free online series for people starting in back-end development. The series also covered web development basics and JavaScript.",
+    link: {
+      label: "Event poster",
+      href: "https://drive.google.com/file/d/1oHBUmL7ONeL2lpHR0dqjnn-DabuwD02l/view?usp=sharing",
+    },
   },
   {
-    year: "2023",
+    slug: "implementation-of-coding-principles",
     title: "Implementation of Coding Principles",
-    where: "Guest speaker for Stockbit at Exabytes",
-    href: "https://drive.google.com/file/d/1fv7ts4lmPY7maqI1wZg58MPb31lmyaFx/view?usp=sharing",
+    date: "2022-02-17",
+    when: "17 February 2022",
+    event: "Exabytes Developer Club, online",
+    summary: "Guest speaker for Stockbit in a one-hour session for the developer community.",
+    link: {
+      label: "Event poster",
+      href: "https://drive.google.com/file/d/1fv7ts4lmPY7maqI1wZg58MPb31lmyaFx/view?usp=sharing",
+    },
   },
   {
-    year: "2022",
-    title: "Build your First RESTful JSON API With Rails and Deploy it to Heroku",
-    where: "Guest speaker for Mekari at Exabytes",
-    href: "https://drive.google.com/file/d/1CsYOWz-gsy56ErOZEj3qN_IYcnnNiQ8n/view?usp=sharing",
+    slug: "man-in-the-middle-attacks",
+    title: "Man in the Middle: Mitigation and Prevention",
+    date: "2022-01-31",
+    when: "31 January 2022",
+    event: "StockBibit Engineer Class, Stockbit and Bibit, online",
+    summary: "An internal engineering class on how man-in-the-middle attacks work and how to stop them.",
+    points: [
+      "The fundamentals of a man-in-the-middle attack",
+      "Why these attacks are dangerous",
+      "How to mitigate and prevent them",
+    ],
+    link: {
+      label: "Event poster",
+      href: "https://drive.google.com/file/d/1aMDppjmW4_RxJKkYq8B2loFpcWUdGGWe/view?usp=sharing",
+    },
   },
   {
-    year: "2021",
-    title: "Industrial trainer and software engineering mentor, 30 mentees",
-    where: "Glints, Ministry of Education of Indonesia program",
-    href: "https://drive.google.com/file/d/1hvPhPv7u25FCX8VwEPbnK8blpAFj6SbN/view?usp=sharing",
+    slug: "software-engineer-recruitment-startups",
+    title: "How to Pass the Recruitment Process as a Software Engineer in Start-Ups",
+    date: "2021-09-28",
+    when: "28 September 2021",
+    event: "Glints Academy",
+    summary: "Guest speaker on getting hired as a software engineer at a start-up.",
+    link: {
+      label: "Speaker certificate",
+      href: "https://drive.google.com/file/d/1hvPhPv7u25FCX8VwEPbnK8blpAFj6SbN/view?usp=sharing",
+    },
+  },
+  {
+    slug: "restful-json-api-rails-heroku",
+    title: "Build Your First RESTful JSON API With Rails and Deploy It to Heroku",
+    date: "2021-06-25",
+    when: "25 June 2021",
+    event: "Exabytes Developer Club, online",
+    summary: "Guest speaker for Mekari in a live session on building a JSON API in Ruby on Rails and putting it online.",
+    link: {
+      label: "Event poster",
+      href: "https://drive.google.com/file/d/1CsYOWz-gsy56ErOZEj3qN_IYcnnNiQ8n/view?usp=sharing",
+    },
+  },
+];
+
+export const mentoring = [
+  {
+    when: "2025",
+    title: "Engineering buddy at Kredivo",
+    summary: "Supported a new engineer through a 90-day onboarding.",
+    href: "/blog/engineering-buddy-2025",
+  },
+  {
+    when: "2021",
+    title: "Industrial trainer and software engineering mentor at Glints",
+    summary: "Mentored 30 people in a program of the Ministry of Education of Indonesia.",
   },
 ];
 

@@ -1,13 +1,14 @@
 /** @format */
 
 import type { Metadata } from "next";
-import { certifications, championship, experiences, talks } from "@/lib/career";
+import Link from "next/link";
+import { certifications, championship, experiences } from "@/lib/career";
 import { NAME, abs, person, og } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "About: Work History, Talks & Education",
+  title: "About: Work History & Education",
   description:
-    "Work history, talks, open source, education and certifications of Muhammad Rahmatullah, senior software engineer at Kredivo (previously Stockbit, Mekari).",
+    "Work history, open source, education and certifications of Muhammad Rahmatullah, senior software engineer at Kredivo (previously Stockbit, Mekari).",
   alternates: { canonical: "/about" },
   openGraph: og("/about", `About ${NAME}`),
 };
@@ -73,7 +74,7 @@ export default function AboutPage() {
         </p>
         <p>
           I hold a bachelor&apos;s in information systems (S.Kom.) from Widyatama University and an MBA from ITB: six years of study, all of it while working full-time. The full history is below, or as
-          a <a href="/resume.pdf">résumé (PDF)</a>.
+          a <a href="/resume.pdf">résumé (PDF)</a>. I also give <Link href="/talks">talks</Link> and mentor.
         </p>
       </div>
 
@@ -95,23 +96,6 @@ export default function AboutPage() {
                     <li key={d}>{d}</li>
                   ))}
                 </ul>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section aria-labelledby="talks">
-        <h2 id="talks">Talks and mentoring</h2>
-        <ul className="entries">
-          {talks.map((t) => (
-            <li key={t.title}>
-              <span className="when">{t.year}</span>
-              <div className="what">
-                <a href={t.href} className="title">
-                  {t.title}
-                </a>
-                <span className="sub">{t.where}</span>
               </div>
             </li>
           ))}
