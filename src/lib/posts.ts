@@ -74,11 +74,8 @@ export function getSortedPostsData(): PostData[] {
 
   // Sort posts by date
   return allPostsData.sort((a, b) => {
-    if (a.date < b.date) {
-      return 1;
-    } else {
-      return -1;
-    }
+    // Same-day posts: by id, so the order is stable between builds.
+    return b.date.localeCompare(a.date) || a.id.localeCompare(b.id);
   });
 }
 

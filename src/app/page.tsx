@@ -3,7 +3,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { format, parseISO } from "date-fns";
-import { experiences, talks } from "@/lib/career";
+import { experiences } from "@/lib/career";
 import { getSortedPostsData } from "@/lib/posts";
 import { EMAIL, GITHUB, LINKEDIN, NAME, ROLE, SITE_URL, TITLES, person, portrait, og } from "@/lib/site";
 
@@ -143,23 +143,6 @@ export default function Home() {
                 <span className="sub">
                   {e.role}. {e.summary}
                 </span>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section aria-labelledby="talks">
-        <h2 id="talks">Talks and mentoring</h2>
-        <ul className="entries">
-          {talks.map((t) => (
-            <li key={t.title}>
-              <span className="when">{t.year}</span>
-              <div className="what">
-                <a href={t.href} className="title">
-                  {t.title}
-                </a>
-                <span className="sub">{t.where}</span>
               </div>
             </li>
           ))}

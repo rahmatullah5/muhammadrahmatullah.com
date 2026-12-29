@@ -16,6 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: abs("/"), lastModified: latest, priority: 1, images: [portrait.url] },
     { url: abs("/about"), lastModified: latest, priority: 0.8 },
     { url: abs("/blog"), lastModified: latest, priority: 0.8 },
+    { url: abs("/talks"), priority: 0.6 },
     { url: abs("/contact"), priority: 0.4 },
     ...posts.map((p) => ({
       url: abs(`/blog/${p.id}`),
